@@ -60,7 +60,125 @@
     </header>
 
     <main class="main">
-      <section class="home section" id="home"></section>
+      <section class="home section" id="home">
+        <img src="img/home-img-1.png" loading="lazy" alt="" class="home__bg" id="home-bg" />
+        <img
+          src="img/home-img-1.png"
+          loading="lazy"
+          alt=""
+          class="home__bg"
+          id="home-new"
+          aria-hidden="true" />
+        <div class="home__shadow"></div>
+
+        <div class="home__container container grid">
+          <div class="home__data">
+            <h1 class="home__title">
+              Overseas <br />
+              Holiday <br />
+              Solutions.
+            </h1>
+
+            <a href="#explore" class="button home__button">
+              <span>Get started</span>
+              <i class="ri-arrow-right-line"></i>
+            </a>
+          </div>
+
+          <div class="home__info">
+            <div class="home__reviews">
+              <div class="home__profiles">
+                <img src="img/home-review-1.png" loading="lazy" alt="" class="home__profile" />
+                <img src="img/home-review-2.png" loading="lazy" alt="" class="home__profile" />
+                <img src="img/home-review-3.png" loading="lazy" alt="" class="home__profile" />
+              </div>
+
+              <p class="home__booked">
+                Booked by over <br />
+                10K+ people
+              </p>
+            </div>
+
+            <div class="home__tags">
+              <button class="home__tag active-tag" data-img="img/home-img-1.png">Forest</button>
+              <button class="home__tag" data-img="img/home-img-2.png">Mountain</button>
+              <button class="home__tag" data-img="img/home-img-3.png">Beach</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="tour section">
+        <div class="tour__container grid">
+          <div class="tour__data container">
+            <div>
+              <span class="section__subtitle">Tour</span>
+              <h2 class="section__title">Come here and explore the beautiful places here.</h2>
+            </div>
+
+            <a href="#destination" class="button">
+              <span>Explore More</span>
+              <i class="ri-arrow-right-line"></i>
+            </a>
+          </div>
+
+          <div class="tour__swiper">
+            <div>
+              <article class="tour__card">
+                <img src="img/tour-img-1.png" loading="lazy" alt="" class="tour__img" />
+
+                <div class="tour__info">
+                  <h3 class="tour__name">Indonsia</h3>
+
+                  <a href="#" class="tour__link">
+                    <span>See More</span>
+                    <i class="ri-arrow-right-line"></i>
+                  </a>
+                </div>
+              </article>
+
+              <article class="tour__card">
+                <img src="img/tour-img-2.png" loading="lazy" alt="" class="tour__img" />
+
+                <div class="tour__info">
+                  <h3 class="tour__name">Thailand</h3>
+
+                  <a href="#" class="tour__link">
+                    <span>See More</span>
+                    <i class="ri-arrow-right-line"></i>
+                  </a>
+                </div>
+              </article>
+
+              <article class="tour__card">
+                <img src="img/tour-img-3.png" loading="lazy" alt="" class="tour__img" />
+
+                <div class="tour__info">
+                  <h3 class="tour__name">Iceland</h3>
+
+                  <a href="#" class="tour__link">
+                    <span>See More</span>
+                    <i class="ri-arrow-right-line"></i>
+                  </a>
+                </div>
+              </article>
+
+              <article class="tour__card">
+                <img src="img/tour-img-4.png" loading="lazy" alt="" class="tour__img" />
+
+                <div class="tour__info">
+                  <h3 class="tour__name">Switzerland</h3>
+
+                  <a href="#" class="tour__link">
+                    <span>See More</span>
+                    <i class="ri-arrow-right-line"></i>
+                  </a>
+                </div>
+              </article>
+            </div>
+          </div>
+        </div>
+      </section>
     </main>
 
     <script src="/scripts/swiper-bundle.min.js"></script>

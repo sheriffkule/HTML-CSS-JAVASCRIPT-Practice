@@ -6,7 +6,7 @@
   --first-color: hsl(75, 80%, 11%);
   --first-color-alt: hsl(75, 80%, 8%);
   --first-color-light: hsl(75, 20%, 40%);
-  --first-color-lighten: hsl(75, 40%, 94%);
+  --first-color-lighten: hsl(75, 40%, 82%);
   --title-color: hsl(75, 8%, 6%);
   --text-color: hsl(75, 2%, 45%);
   --text-color-light: hsl(75, 4%, 72%);
@@ -157,7 +157,7 @@ header {
    width: 100%;
    top: 0;
    left: 0;
-   background-color: #000;
+   background-color: transparent;
    z-index: var(--z-fixed);
    transition: background-color 0.4s, box-shadow 0.4s;
 }
@@ -296,6 +296,119 @@ header {
     color: var(--first-color);
 }
 
+.home {
+    position: relative;
+    padding-block: 0;
+    overflow: hidden;
+}
+
+.home__bg, .home__new, .home__shadow {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+}
+
+.home__bg, .home__new {
+    object-fit: cover;
+    object-position: center;
+}
+
+.home__new {
+    visibility: hidden;
+    pointer-events: none;
+}
+
+.home__shadow {
+    background: linear-gradient(180deg, hsl(0 0% 0% / 0.4) 0%, hsl(0 0% 0% / 0) 45%, hsl(0 0% 0% / 0) 70%, hsl(0 0% 0% / 0.4) 100%);
+}
+
+.home__container {
+    position: relative;
+    padding-block: 10rem 3rem;
+    align-content: space-between;
+    row-gap: 10rem;
+}
+
+.home__title {
+    color: var(--white-color);
+    font-size: var(--biggest-font-size);
+    line-height: 1.2;
+    margin-bottom: 3rem;
+}
+
+.home__button {
+    background-color: var(--white-color);
+    color: var(--title-color);
+
+    &:hover {
+        background-color: var(--first-color-light);
+    }
+}
+
+.home__info {
+    display: grid;
+    row-gap: 2rem;
+}
+
+.home__reviews {
+    display: flex;
+    align-items: center;
+    column-gap: 1.5rem;
+}
+
+.home__profiles {
+    display: flex;
+}
+
+.home__profile {
+    width: 40px;
+    height: 40px;
+    border: 2px solid var(--white-color);
+    border-radius: 50%;
+    object-fit: cover;
+
+    &:not(:first-child) {
+        margin-left: -0.75rem;
+    }
+}
+
+.home__booked {
+    color: var(--white-color);
+    font-size: var(--small-font-size);
+}
+
+.home__tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.home__tag {
+    background-color: hsl(0 0% 100% / 0.2);
+    backdrop-filter: blur(8px);
+    color: var(--white-color);
+    font-size: var(--small-font-size);
+    padding: 0.5rem 1rem;
+    border-radius: 4rem;
+    cursor: pointer;
+    transition: background-color 0.4s, color 0.4s;
+
+    &:hover {
+        background-color: hsl(0 0% 0% / 0.3);
+    }
+}
+
+.active-tag {
+    background-color: var(--white-color);
+    color: var(--title-color);
+
+    &:hover {
+        background-color: var(--first-color-lighten);
+    }
+}
+
 @media (width >= 1150px) {
     .container {
         margin-inline: start;
@@ -338,6 +451,7 @@ header {
     .nav__button {
         width: initial;
         background-color: var(--white-color);
+        color: var(--title-color);
     }
     .scroll-header .nav__link {
         color: var(--text-color);
