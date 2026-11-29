@@ -35,3 +35,23 @@ const scrollHeader = () => {
 };
 
 window.addEventListener('scroll', scrollHeader);
+
+// Swiper tour
+const swiperTour = new Swiper('.tour__swiper', {
+  grabCursor: true,
+  slidesPerView: 'auto',
+  loop: true,
+  spaceBetween: 16,
+  speed: 600,
+
+  breakpoints: {
+    1150: {
+      slidesPerView: 3,
+      spaceBetween: 24,
+    },
+  },
+  autoplay: {
+    delay: 3000,
+    disableOnInteraction: false,
+  },
+});
