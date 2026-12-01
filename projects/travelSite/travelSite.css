@@ -298,6 +298,20 @@ header {
 
 .active-link {
     color: var(--first-color);
+    position: relative;
+}
+
+.active-link::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    right: -1rem;
+    transform: translate(0, -50%);
+    width: 8px;
+    height: 8px;
+    background-color: var(--first-color);
+    border-radius: 8px;
+    transition: all 0.3s;
 }
 
 .home {
@@ -931,6 +945,33 @@ header {
 
     &:hover {
         transform: translateY(-0.5rem);
+    }
+}
+
+.show-scroll {
+    bottom: 3rem;
+}
+
+@media (width <= 340px) {
+    .home__title {
+        font-size: 3rem;
+    }
+    .destination__cards {
+        grid-template-columns: 240px;
+        justify-content: center;
+    }
+    .footer__content {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (width >= 540px) {
+    .nav__menu {
+        width: 50%;
+    }
+    .home__container {
+        grid-template-columns: 500px;
+        justify-content: center;
     }
 }
 
