@@ -745,7 +745,7 @@ header {
 .experience__data {
     position: relative;
     display: grid;
-    paddint-top: 2rem;
+    padding-top: 2rem;
     text-align: center;
 }
 
@@ -969,9 +969,36 @@ header {
     .nav__menu {
         width: 50%;
     }
-    .home__container {
+    .home__container, .tour__container,
+    .explore__container, .destination__container,
+    .steps__container, .experience__data,
+    .footer__container {
         grid-template-columns: 500px;
         justify-content: center;
+    }
+    .tour__data {
+        margin-inline: 0;
+    }
+    .tour__swiper {
+        padding-inline: 0;
+    }
+    .steps__img {
+        width: 400px;
+        justify-self: center;
+    }
+    .footer__description {
+        width: 500px;
+    }
+}
+
+@media (width >= 768px) {
+    .home__container, .tour__container,
+    .explore__container, .destination__container,
+    .steps__container, .footer__container {
+        grid-template-columns: 620px;
+    }
+    .explore__card {
+        height: 280px;
     }
 }
 
@@ -1036,5 +1063,126 @@ header {
         &:hover {
             background-color: var(--first-color-alt);
         }
+    }
+    .home {
+        padding-block: 0;
+    }
+    .home__container {
+        grid-template-columns: initial;
+        justify-content: initial;
+        padding-bottom: 4rem;
+    }
+    .home__title {
+        margin-bottom: 4rem;
+    }
+    .home__info {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+    }
+    .home__profile {
+        width: 48px;
+        height: 48px;
+    }
+    .home__tag {
+        font-size: var(--normal-font-size);
+        padding: 0.5rem 0.75rem;
+    }
+    .home__tags {
+        gap: 1rem;
+    }
+    .tour__container {
+        grid-template-columns: 1fr;
+        row-gap: 4rem;
+    }
+    .tour__data {
+        width: 100%;
+        margin-inline: auto;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+    .tour__data .section__title {
+        max-width: 620px;
+        margin-bottom: 0;
+    }
+    .tour__swiper {
+        max-width: 1120px;
+        padding-inline: 0;
+    }
+    .tour__img {
+        height: 476px;
+        margin-bottom: 1.5rem;
+    }
+    .tour__name {
+        font-size: var(--h2-font-size);
+    }
+    .tour__link {
+        font-size: var(--small-font-size);
+    }
+    .explore__container {
+        grid-template-columns: initial;
+        row-gap: 4rem;
+    }
+    .experience__data {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+    .explore__data .section__title {
+        margin-bottom: 0;
+    }
+    .explore__description {
+        max-width: 384px;
+    }
+    .explore__cards {
+        display: flex;
+        flex-wrap: wrap;
+    }
+    .explore__card {
+        width: 453px;
+        height: 350px;
+        border-radius: 2rem;
+    }
+    .explore__card:is(:nth-child(1), :nth-child(4)) {
+        width: 643px;
+    }
+    .explore__card:is(:nth-child(2), :nth-child(3)) .explore__info {
+        flex-direction: row;
+        align-items: center;
+    }
+    .explore__info {
+        left: 3rem;
+        right: 2rem;
+        bottom: 2rem;
+    }
+    .explore__name {
+        font-size: var(--h2-font-size);
+    }
+    .explore__button {
+        font-size: var(--normal-font-size);
+    }
+    .destination__container {
+        grid-template-columns: initial;
+        row-gap: 4rem;
+    }
+    .destination__description {
+        max-width: 600px;
+        margin-inline: auto;
+    }
+    .destination__cards {
+        grid-template-columns: repeat(4, 1fr);
+    }
+    .destination__card {
+        border-radius: 1.5rem;
+    }
+    .destination__location, .destination__rating {
+        font-size: var(--small-font-size);
+    }
+    .destination__location i, .destination__rating i {
+        font-size: 1rem;
+    }
+    .destination__rating {
+        margin-bottom: 1.5rem;
     }
 }
