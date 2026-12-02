@@ -190,3 +190,164 @@ btnGrid.addEventListener('click', (ev) => {
   }
   renderDisplay();
 });
+
+// Keyboard shortcuts
+document.addEventListener('keydown', (ev) => {
+  if (document.activeElement && (document.activeElement === binInput || document.activeElement === decInput))
+    return;
+  const key = ev.key;
+
+  if (/[01+\-*/]/.test(k)) {
+    state.expression += key;
+    renderDisplay();
+    ev.preventDefault();
+  } else if (key === 'Backspace') {
+    state.expression = state.expression.slice(0, -1);
+    renderDisplay();
+    ev.preventDefault();
+  } else if (key === 'Enter') {
+    tryCalculate();
+    ev.preventDefault();
+  } else if (key.toLocaleLowerCase() === 'c') {
+    state.expression = '';
+    setResultText('');
+    renderDisplay();
+    ev.preventDefault();
+  }
+});
+
+// History drawer open/close
+function openDrawer() {
+  drawerOverlay.classList.add('open');
+  drawer.classList.add('open');
+  drawerOverlay.setAttribute('aria-hidden', 'false');
+  state.drawerOpen = true;
+}
+
+function closeDrawer() {
+  drawerOverlay.classList.remove('open');
+  drawer.classList.remove('open');
+  drawerOverlay.setAttribute('aria-hidden', 'true');
+  state.drawerOpen = false;
+}
+
+openHistory.addEventListener('click', openDrawer);
+closeHistory.addEventListener('click', closeDrawer);
+
+drawerOverlay.addEventListener('click', (ev) => {
+  if (ev.target === drawerOverlay) closeDrawer();
+});
+
+// History click reuse
+historyList.addEventListener('click', (ev) => {
+  const item = ev.target.closest('.history-item');
+  if (!item) return;
+  const idx = Number(item.dataset.idx);
+  const entry = state.history[idx];
+  if (!entry) return;
+
+  if (entry.type === 'calc') {
+    // Reuse binary expression part if available
+    const exprText = entry.text.split('=')[0].trim();
+    state.expression = exprText.replace(/\s+/g, '');
+    renderDisplay();
+    closeDrawer();
+  } else if (entry.type === 'conv') {
+    // Put binary into converter input for reuse
+    binInput.value = entry.bin;
+    binInput.dispatchEvent(new Event('input'));
+    openDrawer(); // keep drawer open so user sees updated converter also
+  }
+});
+
+// Clear history
+clearHistory.addEventListener('click', () => {
+  if (confirm('Clear calculation history?')) {
+    state.history = [];
+    renderHistory();
+  }
+});
+
+// Tabs
+tabCalc.addEventListener('click', () => {
+  tabCalc.classList.add('active');
+  tabConv.classList.remove('active');
+  convArea.style.display = 'none';
+});
+
+tabConv.addEventListener('click', () => {
+  tabConv.classList.add('active');
+  tabCalc.classList.remove('active');
+  convArea.style.display = 'block';
+});
+
+// History rendering initially
+renderHistory();
+
+// Memory graph (simple trail effect
+function drawMemoryGraph() {
+  const w = (memCanvas.width = memCanvas.offsetWidth);
+  const h = (memCanvas.height = 110);
+  memCtx.clearRect(0, 0, w, h);
+
+  // Draw faint trailing background lines
+  memCtx.fillStyle = getComputedStyle(document.body).getPropertyValue('--bg') || '#0f3460';
+  memCtx.fillRect(0, 0, w, h);
+  // Draw current memory as a bar
+  const max = Math.max(
+    ...state.history.filter((x) => x.type === 'calc').map((x) => x.dec),
+    1,
+    Math.abs(state.memory),
+  );
+  const val = state.memory;
+  const barH = Math.min(h - 20, (Math.abs(val) / (max || 1)) * (h - 20));
+  memCtx.fillStyle = getComputedStyle(document.body).getPropertyValue('--btn') || '#e94560';
+  memCtx.globalAlpha = 0.15;
+  memCtx.fillRect(0, h - 10 - barH, w, barH);
+  memCtx.globalAlpha = 1;
+  memCtx.font = '12px Inter, Arial';
+  memCtx.fillText('Memory', 8, 14);
+}
+
+drawMemoryGraph();
+
+// Ensure buttons are not disabled by invisible overlays
+(function ensureOverlayPointerBehavior() {
+  // Set initial state
+  drawerOverlay.classList.remove('open');
+  drawer.classList.remove('open');
+  drawerOverlay.style.pointerEvents = 'none';
+  // Toggle pointer-events via CSS class listener
+  const observer = new MutationObserver(() => {
+    if (drawerOverlay.classList.contains('open')) {
+      drawerOverlay.style.pointerEvents = 'auto';
+    } else {
+      drawerOverlay.style.pointerEvents = 'none';
+    }
+  });
+  observer.observe(drawerOverlay, { attributes: true, attributeFilter: ['class'] });
+})();
+
+// Avoid accidental text selection on double-clicks interfering with clicks
+document.addEventListener(
+  'mousedown',
+  (e) => {
+    const btn = e.target.closest('button');
+    if (btn) e.preventDefault();
+  },
+  { passive: false },
+);
+
+// Update year in footer
+function updateYear() {
+  const currentYear = new Date().getFullYear();
+  const yearElement = document.getElementById('year');
+
+  if (!yearElement) {
+    console.error('Year element not found');
+    return;
+  }
+  yearElement.setAttribute('datetime', currentYear.toString());
+  yearElement.textContent = currentYear.toString();
+}
+updateYear();
