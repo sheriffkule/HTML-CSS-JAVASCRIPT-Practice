@@ -18,7 +18,7 @@ if (navClose) {
 }
 
 // Remove mobile menu
-const navLink = document.querySelectorAll('.nav_link');
+const navLink = document.querySelectorAll('.nav__link');
 
 const linkAction = () => {
   const navMenu = document.getElementById('nav-menu');
@@ -31,7 +31,7 @@ navLink.forEach((n) => n.addEventListener('click', linkAction));
 // Change header styles
 const scrollHeader = () => {
   const header = document.getElementById('header');
-  this.scrollY >= 50 ? header.classList.add('scroll-header') : header.classList.remove('scroll-header');
+  window.scrollY >= 50 ? header.classList.add('scroll-header') : header.classList.remove('scroll-header');
 };
 
 window.addEventListener('scroll', scrollHeader);
@@ -60,10 +60,13 @@ const swiperTour = new Swiper('.tour__swiper', {
 const scrollUp = () => {
   const scrollUp = document.getElementById('scroll-up');
   // When the scroll is higher than 350 viewport height, add the show-scroll class to the a tag with the scrollup id
-  this.scrollY >= 350 ? scrollUp.classList.add('show-scroll') : scrollUp.classList.remove('show-scroll');
+  window.scrollY >= 350 ? scrollUp.classList.add('show-scroll') : scrollUp.classList.remove('show-scroll');
 };
 
 window.addEventListener('scroll', scrollUp);
+
+const year = document.getElementById('year');
+if (year) year.textContent = new Date().getFullYear();
 
 // Scroll section active link
 const sections = document.querySelectorAll('section[id]');
@@ -93,7 +96,7 @@ CustomEase.create('travel', '0.76, 0, 0.24, 1');
 const home = document.getElementById('home');
 const homeBg = document.getElementById('home-bg');
 const homeNew = document.getElementById('home-new');
-const homeTitle = document.querySelector('.home-title');
+const homeTitle = document.querySelector('.home__title');
 const homeTags = document.querySelectorAll('.home__tag');
 
 let isAnimating = false;
@@ -176,25 +179,39 @@ gsap.registerPlugin(ScrollTrigger, SplitText);
 
 // Reusable reveal: element goes up and appears when it enters the screen
 const revealUp = (target, trigger, vars = {}) => {
+  const targets = gsap.utils.toArray(target);
+  const triggerElement = trigger ? document.querySelector(trigger) : targets[0];
+
+  if (!targets.length || !triggerElement) {
+    console.warn('Skipped scroll reveal: target or trigger was not found.', { target, trigger });
+    return;
+  }
+
   gsap.from(target, {
     y: 40,
     opacity: 0,
     duration: 0.8,
     ease: 'power3.out',
-    scrollTrigger: { trigger: trigger || target, start: 'top 85%' },
     ...vars,
+    scrollTrigger: {
+      trigger: triggerElement,
+      start: 'top 85%',
+      end: 'bottom top',
+      ...vars.scrollTrigger,
+    },
   });
 };
 
 const mm = gsap.matchMedia();
 
 // Animations only if the user doesn't prefer reduced motion
-(mm.add('(prefers-reduced-motion: no-preference'),
-  () => {
+mm.add('(prefers-reduced-motion: no-preference)', () => {
     /* Home (on load) */
     isAnimating = true;
 
-    const homeSplit = SplitText.create('.home-title', { type: 'lines, chars', mask: 'lines' });
+    const homeSplit = homeTitle
+      ? SplitText.create(homeTitle, { type: 'lines, chars', mask: 'lines' })
+      : null;
 
     // Pulse on the second tag to show that the tags are clickable
     const pulseTag = homeTags[1];
@@ -206,7 +223,7 @@ const mm = gsap.matchMedia();
         { boxShadow: '0 0 0 0 hsla(0, 0%, 100%, 0.6)' },
         { boxShadow: '0 0 0 12px hsla(0, 0%, 100%, 0)', duration: 1.2, ease: 'power2.out' },
       )
-      .to(pulseTag, { scale: 1.05, duration: 0.3, ease: 'power2.out, yoyo: true, repeat: 1' }, 0);
+      .to(pulseTag, { scale: 1.05, duration: 0.3, ease: 'power2.out', yoyo: true, repeat: 1 }, 0);
 
     // With the first click on any tag to pulse ends and doesn't come back
     const stopPulse = () => {
@@ -224,13 +241,17 @@ const mm = gsap.matchMedia();
         },
       })
       .from(homeBg, { scale: 1.2, duration: 1.8, ease: 'power2.out' }, 0)
-      .from(
-        '.header',
-        { y: -40, opacity: 0, duration: 0.8, ease: 'power3.out', clearProps: scale, duration },
-        0.3,
-      )
-      .from(homeSplit.chars, { yPercent: -100, duration: 0.8, ease: 'power3.out' }, 0.9)
-      .from('.home__buttons', { y: -40, opacity: 0, duration: 0.6, ease: 'power3.out' }, 0.9)
+      .from('.header', { y: -40, opacity: 0, duration: 0.8, ease: 'power3.out' }, 0.3);
+
+    if (homeSplit) {
+      gsap
+        .timeline({ repeat: 0 })
+        .from(homeSplit.chars, { yPercent: -100, duration: 0.8, ease: 'power3.out' }, 0.9);
+    }
+
+    gsap
+      .timeline()
+      .from('.home__button', { y: -40, opacity: 0, duration: 0.6, ease: 'power3.out' }, 0.9)
       .from('.home__profile', { y: -40, opacity: 0, duration: 0.5, stagger: 0.1, ease: 'back.out' }, 1)
       .from('.home__booked', { y: -40, opacity: 0, duration: 0.5, ease: 'power3.out' }, 1.2)
       .from('.home__tag', { y: -40, opacity: 0, duration: 0.5, stagger: 0.1, ease: 'back.out' }, 1.4);
@@ -265,4 +286,200 @@ const mm = gsap.matchMedia();
 
     // Tour
     revealUp('.tour__data .button', '.tour__data');
+
+    const tourImages = gsap.utils
+      .toArray('.tour__img')
+      .sort((a, b) => a.getBoundingClientRect().left - b.getBoundingClientRect().left);
+
+    gsap
+      .timeline({ scrollTrigger: { trigger: '.tour__swiper', start: 'top 80%' } })
+      .from(tourImages, {
+        x: 120,
+        opacity: 0,
+        filter: 'blur(12px)',
+        duration: 1.2,
+        stagger: 0.2,
+        ease: 'power3.out',
+        clearProps: 'filter',
+      })
+      .from('.tour__info', { y: 20, opacity: 0, duration: 0.6, stagger: 0.1, ease: 'power3.out' }, 0.4);
+
+    /* Explore */
+    revealUp('.explore__description', '.explore__data');
+
+    gsap.utils.toArray('.explore__card').forEach((card) => {
+      const img = card.querySelector('.explore__img');
+      const info = card.querySelectorAll('.explore__name, .explore__button');
+
+      gsap.set(card, { clipPath: 'inset(100% 0% 0% 0%)' });
+      gsap.set(img, { scale: 1.4, transition: 'none' });
+
+      gsap
+        .timeline({
+          scrollTrigger: { trigger: card, start: 'top 85%', once: true },
+        })
+        .to(card, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.2, ease: 'power3.out' })
+        .to(img, { scale: 1, duration: 1.4, ease: 'power3.out', clearProps: 'transition' }, 0)
+        .from(info, { y: 20, opacity: 0, duration: 0.5, stagger: 0.1, ease: 'power3.out' }, 0.4);
+    });
+
+    // Destination
+      revealUp('.destination__description', '.destination__data');
+
+      // Gallery reveal: each card opens like a curtain from the top
+      const destinationCards = gsap.utils.toArray('.destination__card');
+
+      // Initial state (hidden until they enter the screen)
+      gsap.set(destinationCards, { clipPath: 'inset(100% 0% 0% 0%)' });
+      gsap.set('.destination__img', { scale: 1.3 });
+      gsap.set('.destination__content > *', { y: 20, opacity: 0 });
+
+      const revealCard = (card, delay) => {
+        const price = card.querySelector('.destination__price').firstChild;
+        const value = parseInt(price.textContent.replace(/\D/g, ''));
+        const counter = { value: 0 };
+
+        price.textContent = price.textContent.replace(/\d+/, 0);
+
+        gsap
+          .timeline({ delay: delay })
+          .to(card, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1, ease: 'travel', clearProps: 'clipPath' })
+          .to(
+            card.querySelector('.destination__img'),
+            { scale: 1, duration: 1.4, ease: 'power3.out', clearProps: 'transform' },
+            0,
+          )
+          .to(
+            card.querySelectorAll('.destination__content > *'),
+            { y: 0, opacity: 1, duration: 0.5, stagger: 0.1, ease: 'power3.out' },
+            0.4,
+          )
+          .from(
+            card.querySelectorAll('.destination__stars i'),
+            { scale: 0, opacity: 0, duration: 0.4, stagger: 0.04, ease: 'back.out' },
+            0.4,
+          )
+
+          // The price counts from 0 to its value
+          .to(
+            counter,
+            {
+              value: value,
+              duration: 1.5,
+              ease: 'power2.out',
+              onUpdate: () => {
+                price.textContent = price.textContent.replace(/\d+/, Math.floor(counter.value));
+              },
+            },
+            0.7,
+          );
+      };
+
+      // Cards that enter the screen together are revealed in cascade (left to right)
+      ScrollTrigger.batch(destinationCards, {
+        start: 'top 85%',
+        once: true,
+        onEnter: (batch) => {
+          batch.forEach((card, index) => revealCard(card, index * 0.15));
+        },
+      });
+
+      // Steps
+      gsap.fromTo(
+        '.steps__img',
+        { clipPath: 'inset(0% 100% 0% 0% round 16px)' },
+        {
+          clipPath: 'inset(0% 0% 0% 0% round 16px)',
+          duration: 1.2,
+          ease: 'travel',
+          scrollTrigger: { trigger: '.steps__img', start: 'top 85%' },
+        },
+      );
+
+      gsap.fromTo(
+        '.steps__img',
+        { y: 40 },
+        {
+          y: -40,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: '.steps__img',
+            start: 'top bottom',
+            end: 'bottom top',
+            scrub: true,
+          },
+        },
+      );
+
+      revealUp('.steps__card', '.steps__cards', { stagger: 0.12 });
+
+      // Experience
+      const experienceBg = document.querySelector('.experience__bg');
+      const experienceCircle = document.querySelector('.experience__button div');
+
+      // Parallax of the image with the scroll
+      gsap.fromTo(
+        experienceBg,
+        { yPercent: -8 },
+        {
+          yPercent: 8,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: '.experience',
+            start: 'top bottom',
+            end: 'bottom top',
+            scrub: true,
+          },
+        },
+      );
+
+      // First the image is revealed (arch window), then the texts enter
+      SplitText.create('.experience .section__title', {
+        type: 'lines',
+        mask: 'lines',
+        autoSplit: true,
+        onSplit: (self) => {
+          gsap.set(experienceCircle, { transition: 'none' });
+
+          return gsap
+            .timeline({
+              scrollTrigger: { trigger: '.experience', start: 'top 70%' },
+              onComplete: () => gsap.set(experienceCircle, { clearProps: 'transform,transition' }),
+            })
+            .fromTo(
+              experienceBg,
+              { clipPath: 'inset(30% 35% 30% 35% round 200px)', scale: 1.4 },
+              { clipPath: 'inset(0% 0% 0% 0% round 0px)', scale: 1.2, duration: 1.4, ease: 'travel' },
+            )
+            .from(
+              '.experience .section__subtitle',
+              { y: -20, opacity: 0, duration: 0.6, ease: 'power3.out' },
+              0.4,
+            )
+            .from(self.lines, { yPercent: 100, duration: 0.9, stagger: 0.12, ease: 'travel' }, 0.6)
+            .from('.experience__description', { y: 30, opacity: 0, duration: 0.6, ease: 'power3.out' }, 0.9)
+            .from('.experience__button', { scale: 0.6, opacity: 0, duration: 0.6, ease: 'back.out' }, 0.9)
+            .from(experienceCircle, { rotation: -360, duration: 0.8, ease: 'power3.out' }, 1.5);
+        },
+      });
+
+      // Footer
+      revealUp('.footer__info > *', '.footer', { stagger: 0.1 });
+      revealUp('.footer__content > div', '.footer__content', { stagger: 0.15 });
+      revealUp('.footer__link', '.footer__links', { y: 20, stagger: 0.06 });
+
+      // The line and the copyright are revealed from left to right
+      gsap.fromTo(
+        '.footer__group',
+        { clipPath: 'inset(0% 100% 0% 0%)' },
+        {
+          clipPath: 'inset(0% 0% 0% 0%)',
+          duration: 1.2,
+          ease: 'travel',
+          scrollTrigger: { trigger: '.footer__group', start: 'top 95%' },
+        },
+      );
   });
+
+  // Recalculates the positions when the images finish loading
+  window.addEventListener('load', () => ScrollTrigger.refresh());

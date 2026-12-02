@@ -472,7 +472,7 @@ header {
     transition: transform 0.4s;
 }
 
-.tour__link:hover {
+.tour__link:hover i {
     transform: translateX(0.25rem);
 }
 
@@ -573,12 +573,16 @@ header {
         transform: translateY(-0.5rem);
         box-shadow: 0 16px 32px hsl(75 40% 10% / 0.12);
     }
+    &:hover .destination__img {
+        transform: scale(1.1);
+    }
 }
 
 .destination__img {
     width: 100%;
     aspect-ratio: 1/1;
     object-fit: cover;
+    transition: transform 0.4s;
 }
 
 .destination__content {
@@ -1004,7 +1008,7 @@ header {
 
 @media (width >= 1150px) {
     .container {
-        margin-inline: start;
+        margin-inline: auto;
     }
     .section {
         padding-block: 7rem 3rem;
@@ -1125,8 +1129,8 @@ header {
         row-gap: 4rem;
     }
     .experience__data {
-        display: flex;
-        justify-content: space-between;
+        display: grid;
+        justify-content: center;
         align-items: center;
     }
     .explore__data .section__title {
@@ -1207,9 +1211,9 @@ header {
     .experience__container {
         height: 750px;
     }
-    .experience__data {
+    /* .experience__data {
         grid-template-columns: 630px;
-    }
+    } */
     .footer {
         padding-block: 3rem 2rem;
     }
