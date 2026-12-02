@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Binary Calculator App</title>
+    <link rel="stylesheet" href="/widgets_style/binaryCalculator.css" />
+  </head>
+  <body>
+    <h1 class="title">Binary Calculator App</h1>
+    <div class="app" id="app">
+      <main class="main">
+        <section class="tabs">
+          <div class="tab active" id="tabCalc">&leftrightarrows; Calculator</div>
+          <div class="tab" id="tabConv">&leftrightarrows; Converter</div>
+          <button class="history-button" id="openHistory" type="button">
+            &rightrightarrows; History &leftleftarrows;
+          </button>
+        </section>
+
+        <section class="display">
+          <div class="expr" id="displayExpr">0</div>
+          <div class="res" id="displayRes"></div>
+        </section>
+
+        <section class="buttons" id="btnGrid">
+          <button type="button">0</button>
+          <button type="button">1</button>
+          <button type="button" class="op" id="btnClear">C</button>
+          <button type="button" class="op" id="btnDel">&leftarrow;</button>
+
+          <button type="button" class="op">+</button>
+          <button type="button" class="op">-</button>
+          <button type="button" class="op">*</button>
+          <button type="button" class="op">/</button>
+
+          <button type="button" class="op" id="mPlus">M+</button>
+          <button type="button" class="op" id="mMinus">M-</button>
+          <button type="button" class="op" id="mr">MR</button>
+          <button type="button" class="op" id="mc">MC</button>
+
+          <button type="button" id="equal">=</button>
+        </section>
+
+        <section class="converter" id="convArea">
+          <input type="text" id="binInput" placeholder="Binary e.g. 1010" />
+          <div id="binOut"></div>
+          <input type="text" id="decInput" placeholder="Decimal e.g. 10" />
+          <div id="decOut"></div>
+        </section>
+
+        <canvas id="memCanvas" width="600" height="110" aria-hidden="true"></canvas>
+      </main>
+
+      <div class="drawer-overlay" id="drawerOverlay" aria-hidden="true">
+        <div class="drawer" id="drawer" role="dialog" aria-label="History drawer">
+          <div class="history-head">
+            <strong>History</strong>
+            <div>
+              <button id="closeHistory" type="button">&times; Close</button>
+            </div>
+          </div>
+          <div class="history-list" id="historyList" tabindex="0"></div>
+          <button class="clear-history" id="clearHistory" type="button">
+            &circlearrowleft; Clear History
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <footer class="footer__copy">
+      © <time datetime="" id="year"></time> Made width <span>♥</span> by
+      <em><abbr title="Web Developer Frontend Master">SheriffKule</abbr></em> from XXIII century
+    </footer>
+
+    <script src="/widgets_script/binaryCalculator.js"></script>
+  </body>
+</html>

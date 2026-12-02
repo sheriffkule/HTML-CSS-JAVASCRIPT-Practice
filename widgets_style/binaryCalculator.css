@@ -1,0 +1,125 @@
+:root {
+    --bg: #0f3460;
+    --panel: #16213e;
+    --btn: #e94560;
+    --btn-hover: #ff2e63;
+    --op: #53354a;
+    --op-hover: #903749;
+    --text: #fff;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body.light {
+    --bg: #f5f5f5;
+    --panel: #fff;
+    --btn: #1e90ff;
+    --btn-hover: #0078ff;
+    --op: #a0a0a0;
+    --op-hover: #888;
+    --text: #000;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: linear-gradient(120deg, #1a1a2e, #20305a);
+    color: var(--text);
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+.title {
+    font-size: 2rem;
+    margin-bottom: 16px;
+    text-shadow: 1px 1px 0 var(--op),
+    2px 2px 0 var(--op),
+    3px 3px 0 var(--op);
+}
+
+.app {
+    width: min(840px, 95%);
+    background: var(--panel);
+    border-radius: 12px;
+    padding: 16px;
+    display: grid;
+    grid-template-columns: 1fr 320px;
+    gap: 16px;
+    position: relative;
+    overflow: visible;
+}
+
+.main {
+    background: transparent;
+}
+
+.tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 12px;
+}
+
+.tab {
+    padding: 8px 12px;
+    border-radius: 8px;
+    background: var(--op);
+    cursor: pointer;
+    user-select: none;
+    display: flex;
+    align-items: center;
+
+    &.active {
+        background: var(--btn);
+    }
+}
+
+.display {
+    background: var(--bg);
+    padding: 12px;
+    border-radius: 10px;
+    height: 72px;
+    margin-bottom: 12px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-end;
+    gap: 4px;
+
+    .expr {
+        font-size: 1.5rem;
+        word-break: break-all;
+        width: 100%;
+        text-align: right;
+    }
+    .res {
+        font-size: 1.25rem;
+        opacity: 0.85;
+    }
+}
+
+.buttons {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+}
+
+button {
+    padding: 12px;
+    font-size: 1.125rem;
+    border-radius: 8px;
+    border: none;
+    background: var(--btn);
+    color: #fff;
+    cursor: pointer;
+    transition: 0.15s;
+
+    &:hover {
+        background: var(--btn-hover);
+    }
+}

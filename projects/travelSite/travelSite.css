@@ -192,8 +192,7 @@ header {
     .nav__menu {
         position: fixed;
         top: 0;
-        right: 0;
-        clip-path: polygon(100% 0, 100% 0%, 100% 0, 100% 0);
+        right: -100%;
         background-color: var(--body-color);
         box-shadow: -2px 0 16px hsl(0 0% 0% / 0.2),
         inset 2px 4px 16px hsl(0 0% 0% / 0.2);
@@ -201,7 +200,7 @@ header {
         height: 100%;
         padding: 7rem 1.5rem 1.5rem;
         z-index: var(--z-fixed);
-        transition: clip-path 0.4s;
+        transition: right 0.4s;
     }
 }
 
@@ -284,7 +283,7 @@ header {
 }
 
 .show-menu {
-    clip-path: polygon(0 0, 100% 0%, 100% 100%, 0% 100%);
+    right: 0;
 }
 
 .scroll-header {
