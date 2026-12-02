@@ -153,7 +153,12 @@ const changeBackground = (tag) => {
     { scale: 1, filter: 'brightness(1)' },
     { scale: 1.2, filter: 'brightness(0.5)', duration: 1.15, ease: 'power2.in' },
   )
-    .fromTo(homeNew, { clipPath: tagCircle }, { clipPath: centerCircle, duration: 0.85, ease: 'power2.in' }, 0)
+    .fromTo(
+      homeNew,
+      { clipPath: tagCircle },
+      { clipPath: centerCircle, duration: 0.85, ease: 'power2.in' },
+      0,
+    )
     .to(homeTitle, { opacity: 0, y: -16, duration: 0.25, ease: 'power2.in' }, 0.3)
     .fromTo(
       homeNew,
@@ -164,7 +169,7 @@ const changeBackground = (tag) => {
     .to(homeTitle, { opacity: 1, y: 0, duration: 0.45, ease: 'power3.out' }, 0.85);
 };
 
-homeTags.forEach(tag => tag.addEventListener('click', () => changeBackground(tag)))
+homeTags.forEach((tag) => tag.addEventListener('click', () => changeBackground(tag)));
 
 // Gsap animation
 gsap.registerPlugin(ScrollTrigger, SplitText);
@@ -176,5 +181,88 @@ const revealUp = (target, trigger, vars = {}) => {
     opacity: 0,
     duration: 0.8,
     ease: 'power3.out',
-  })
-}
+    scrollTrigger: { trigger: trigger || target, start: 'top 85%' },
+    ...vars,
+  });
+};
+
+const mm = gsap.matchMedia();
+
+// Animations only if the user doesn't prefer reduced motion
+(mm.add('(prefers-reduced-motion: no-preference'),
+  () => {
+    /* Home (on load) */
+    isAnimating = true;
+
+    const homeSplit = SplitText.create('.home-title', { type: 'lines, chars', mask: 'lines' });
+
+    // Pulse on the second tag to show that the tags are clickable
+    const pulseTag = homeTags[1];
+
+    const tagPulse = gsap
+      .timeline({ repeat: -1, repeatDelay: 2.8, paused: true })
+      .fromTo(
+        pulseTag,
+        { boxShadow: '0 0 0 0 hsla(0, 0%, 100%, 0.6)' },
+        { boxShadow: '0 0 0 12px hsla(0, 0%, 100%, 0)', duration: 1.2, ease: 'power2.out' },
+      )
+      .to(pulseTag, { scale: 1.05, duration: 0.3, ease: 'power2.out, yoyo: true, repeat: 1' }, 0);
+
+    // With the first click on any tag to pulse ends and doesn't come back
+    const stopPulse = () => {
+      tagPulse.kill();
+      gsap.set(pulseTag, { clearProps: 'scale,boxShadow' });
+    };
+
+    homeTags.forEach((tag) => tag.addEventListener('click', stopPulse, { once: true }));
+
+    gsap
+      .timeline({
+        onComplete: () => {
+          isAnimating = false;
+          tagPulse.play();
+        },
+      })
+      .from(homeBg, { scale: 1.2, duration: 1.8, ease: 'power2.out' }, 0)
+      .from(
+        '.header',
+        { y: -40, opacity: 0, duration: 0.8, ease: 'power3.out', clearProps: scale, duration },
+        0.3,
+      )
+      .from(homeSplit.chars, { yPercent: -100, duration: 0.8, ease: 'power3.out' }, 0.9)
+      .from('.home__buttons', { y: -40, opacity: 0, duration: 0.6, ease: 'power3.out' }, 0.9)
+      .from('.home__profile', { y: -40, opacity: 0, duration: 0.5, stagger: 0.1, ease: 'back.out' }, 1)
+      .from('.home__booked', { y: -40, opacity: 0, duration: 0.5, ease: 'power3.out' }, 1.2)
+      .from('.home__tag', { y: -40, opacity: 0, duration: 0.5, stagger: 0.1, ease: 'back.out' }, 1.4);
+
+    // Section subtitles and titles (lines with mask)
+    // Experience is excluded: its texts enter after the image reveal
+    const notExperience = (element) => !element.closest('.experience');
+
+    gsap.utils
+      .toArray('.section__subtitle')
+      .filter(notExperience)
+      .forEach((subtitle) => revealUp(subtitle));
+
+    gsap.utils
+      .toArray('.section__title')
+      .filter(notExperience)
+      .forEach((title) => {
+        SplitText.create(title, {
+          type: 'lines',
+          mask: 'lines',
+          autoSplit: true,
+          onSplit: (self) =>
+            gsap.from(self.lines, {
+              yPercent: 100,
+              duration: 1,
+              stagger: 0.12,
+              ease: 'travel',
+              scrollTrigger: { trigger: title, start: 'top 85%' },
+            }),
+        });
+      });
+
+    // Tour
+    revealUp('.tour__data .button', '.tour__data');
+  });

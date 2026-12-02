@@ -1185,4 +1185,73 @@ header {
     .destination__rating {
         margin-bottom: 1.5rem;
     }
+    .steps__container {
+        grid-template-columns: 550px 530px;
+        justify-content: space-between;
+        align-items: center;
+    }
+    .steps__img {
+        order: -1;
+        width: 500px;
+        justify-self: initial;
+    }
+    .steps__card {
+        padding: 1.25rem 2rem 2rem 1.25rem;
+    }
+    .steps__description {
+        font-size: var(--normal-font-size);
+    }
+    .experience {
+        padding-bottom: 0;
+    }
+    .experience__container {
+        height: 750px;
+    }
+    .experience__data {
+        grid-template-columns: 630px;
+    }
+    .footer {
+        padding-block: 3rem 2rem;
+    }
+    .footer__container {
+        grid-template-columns: 500px max-content;
+        justify-content: space-between;
+    }
+    .footer__logo {
+        font-size: var(--h2-font-size);
+        margin-bottom: 1.25rem;
+    }
+    .footer__description {
+        font-size: var(--h3-font-size);
+        margin-bottom: 4rem;
+    }
+    .footer__contact {
+        display: flex;
+        justify-content: space-between;
+    }
+    .footer__contact-link, .footer__link,
+    .footer__based-info {
+        font-size: var(--normal-font-size);
+    }
+    .footer__content {
+        grid-template-columns: repeat(2, max-content);
+        column-gap: 8rem;
+    }
+    .footer__title {
+        margin-bottom: 1.25rem;
+    }
+    .footer__subtitle {
+        font-size: var(--normal-font-size);
+        margin-bottom: 1.25rem;
+    }
+    .footer__group {
+        grid-column: 1/-1;
+        display: flex;
+        justify-content: space-between;
+        padding-top: 6rem;
+        margin-top: 2rem;
+    }
+    .footer__privacy {
+        column-gap: 1.5rem;
+    }
 }
