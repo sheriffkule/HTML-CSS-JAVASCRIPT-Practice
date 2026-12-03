@@ -56,18 +56,24 @@ function renderHistory() {
 function escapeHtml(str) {
   return String(str).replace(
     /[&<>"']/g,
-    (s) => ({ '&': '&amp;', '<': '&alt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[s],
+    (s) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[s],
   );
 }
 
 // Calculation
 function tryCalculate() {
-  const parts = state.expression.split(/([+\-*/])/);
-  if (parts.length < 3) return;
-  const a = parseInt(parts[0], 2);
-  const op = parts[1];
-  const b = parseInt(parts[2], 2);
-  if (Number.isNaN(a) || Number.isNaN(b)) {
+  const match = state.expression.match(/^([01]+)([+\-*/])([01]+)$/);
+  if (!match) return;
+
+  const a = parseInt(match[1], 2);
+  const op = match[2];
+  const b = parseInt(match[3], 2);
+  if (
+    !Number.isSafeInteger(a) ||
+    !Number.isSafeInteger(b) ||
+    a > 0x7fffffff ||
+    b > 0x7fffffff
+  ) {
     setResultText('Error');
     return;
   }
@@ -87,7 +93,7 @@ function tryCalculate() {
       res = b === 0 ? NaN : Math.floor(a / b);
       break;
     default:
-      setResultText('Error', 'NaN');
+      setResultText('Error');
       return;
   }
 
@@ -105,9 +111,14 @@ function tryCalculate() {
 // Converter
 binInput.addEventListener('input', () => {
   const v = binInput.value.trim();
-  if (/^[01]+$/.text(v)) {
-    binOut.textContent = parseInt(v, 2);
-    pushHistoryIfNew('conv', v);
+  if (/^[01]+$/.test(v)) {
+    const dec = parseInt(v, 2);
+    if (Number.isSafeInteger(dec) && dec <= 0x7fffffff) {
+      binOut.textContent = String(dec);
+      pushHistoryIfNew('conv', v);
+    } else {
+      binOut.textContent = 'Out of range';
+    }
   } else {
     binOut.textContent = v ? 'Invalid binary' : '';
   }
@@ -115,9 +126,10 @@ binInput.addEventListener('input', () => {
 
 decInput.addEventListener('input', () => {
   const v = decInput.value.trim();
-  if (v !== '' && !isNaN(v) && Number(v >= 0 && v <= 0x7fffffff)) {
-    decOut.textContent = Number(v).toString(2);
-    pushHistoryIfNew('conv', Number(v).toString(2));
+  const dec = Number(v);
+  if (v !== '' && /^[0-9]+$/.test(v) && Number.isSafeInteger(dec) && dec >= 0 && dec <= 0x7fffffff) {
+    decOut.textContent = dec.toString(2);
+    pushHistoryIfNew('conv', dec.toString(2));
   } else {
     decOut.textContent = '';
   }
@@ -146,8 +158,8 @@ btnGrid.addEventListener('click', (ev) => {
     tryCalculate();
   } else if (val === 'M+') {
     // add last result (decimal) to memory if available
-    const last = displayRes.textContent.split('=')[1];
-    const dec = last ? parseInt(last.trim()) : NaN;
+    const last = displayRes.textContent.match(/=\s*(\d+)\s+\(dec\)/);
+    const dec = last ? Number(last[1]) : NaN;
     if (Number.isFinite(dec)) {
       state.memory += dec;
       drawMemoryGraph();
@@ -159,10 +171,11 @@ btnGrid.addEventListener('click', (ev) => {
       });
     }
   } else if (val === 'M-') {
-    const last = displayRes.textContent.split('=')[1];
-    const dec = last ? parseInt(last.trim()) : NaN;
+    const last = displayRes.textContent.match(/=\s*(\d+)\s+\(dec\)/);
+    const dec = last ? Number(last[1]) : NaN;
     if (Number.isFinite(dec)) {
       state.memory -= dec;
+      if (state.memory < 0) state.memory = 0;
       drawMemoryGraph();
       pushHistory({
         type: 'calc',
@@ -184,7 +197,7 @@ btnGrid.addEventListener('click', (ev) => {
     });
   } else {
     // accept only 0 and 1 operators
-    if (/[01+\-*/]/.text(val)) {
+    if (/^[01+\-*/]$/.test(val)) {
       state.expression += val;
     }
   }
@@ -197,7 +210,7 @@ document.addEventListener('keydown', (ev) => {
     return;
   const key = ev.key;
 
-  if (/[01+\-*/]/.test(k)) {
+  if (/^[01+\-*/]$/.test(key)) {
     state.expression += key;
     renderDisplay();
     ev.preventDefault();
@@ -283,8 +296,9 @@ tabConv.addEventListener('click', () => {
 
 // History rendering initially
 renderHistory();
+convArea.style.display = 'none';
 
-// Memory graph (simple trail effect
+// Memory graph (simple trail effect)
 function drawMemoryGraph() {
   const w = (memCanvas.width = memCanvas.offsetWidth);
   const h = (memCanvas.height = 110);
