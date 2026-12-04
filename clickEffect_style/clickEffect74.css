@@ -248,3 +248,285 @@ header {
     repeating-linear-gradient(157.5deg, rgb(0 0 0 / 0.03) 0px, rgb(0 0 0 / 0.03) 1px, transparent 1px, transparent 12px),
     repeating-linear-gradient(67.5deg, rgb(0 0 0 / 0.03) 0px, rgb(0 0 0 / 0.03) 1px, transparent 1px, transparent 12px);
 }
+
+.flower__line {
+    height: 55vmin;
+    width: 1.5vmin;
+    background-image: linear-gradient(to left, rgb(0 0 0 / 0.2), transparent, rgb(255 255 255 / 0.2)),
+    linear-gradient(to top, transparent 10%, #14757a, #39c6d6);
+    box-shadow: inset 0 0 2px rgb(0 0 0 / 0.5);
+}
+
+.flower__line__leaf {
+    --w: 7vmin;
+    --h: calc(var(--w) + 2vmin);
+    position: absolute;
+    top: 20%;
+    left: 90%;
+    width: var(--w);
+    height: var(--h);
+    border-radius: 0 var(--h) 0 var(--h);
+    background-image: linear-gradient(to top, rgb(20 117 122 / 0.4), #39c6d6);
+}
+
+.flower__line__leaf--1 {
+    transform: rotate(70deg) rotateY(30deg);
+}
+
+.flower__line__leaf--2 {
+    top: 45%;
+    transform: rotate(70deg) rotateY(30deg);
+}
+
+.flower__line__leaf--3,
+.flower__line__leaf--4,
+.flower__line__leaf--6 {
+    border-radius: var(--h) 0 var(--h) 0;
+    left: -460%;
+    top: 12%;
+    transform: rotate(-70deg) rotateY(30deg);
+}
+
+.flower__line__leaf--4 {
+    top: 40%;
+}
+
+.flower__line__leaf--5 {
+    top: 0;
+    transform-origin: left;
+    transform: rotate(70deg) rotateY(30deg) scale(0.6);
+}
+
+.flower__line__leaf--6 {
+    top: -2%;
+    left: -450%;
+    transform-origin: right;
+    transform: rotate(-70deg) rotateY(30deg) scale(0.6);
+}
+
+.flower__light {
+    position: absolute;
+    bottom: 0vmin;
+    width: 1vmin;
+    height: 1vmin;
+    background-color: #fffb00;
+    border-radius: 50%;
+    filter: blur(0.2vmin);
+    animation: light-ans 4s linear infinite backwards;
+
+    &:nth-child(odd) {
+        background-color: #23f0ff;
+    }
+}
+
+.flower__light--1 {
+    left: -2vmin;
+    animation-delay: 1s;
+}
+
+.flower__light--2 {
+    left: 3vmin;
+    animation-delay: 0.5s;
+}
+
+.flower__light--3 {
+    left: -6vmin;
+    animation-delay: 3s;
+}
+
+.flower__light--4 {
+    left: 6vmin;
+    animation-delay: 0.9s;
+}
+
+.flower__light--5 {
+    left: -1vmin;
+    animation-delay: 1.5s;
+}
+
+.flower__light--6 {
+    left: -4vmin;
+    animation-delay: 3s;
+}
+
+.flower__light--7 {
+    left: 3vmin;
+    animation-delay: 2s;
+}
+
+.flower__light--8 {
+    left: -6vmin;
+    animation-delay: 3.5s;
+}
+
+.flower__grass {
+    --c: #159faa;
+    --line-w: 1.5vmin;
+    position: absolute;
+    bottom: 12vmin;
+    left: -7vmin;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    z-index: 20;
+    transform-origin: bottom center;
+    transform: rotate(-48deg) rotateY(40deg);
+}
+
+.flower__grass--1 {
+    animation: moving-grass 2s linear infinite;
+}
+
+.flower__grass--2 {
+    left: 2vmin;
+    bottom: 10vmin;
+    transform: scale(0.5) rotate(75deg) rotateX(10deg) rotateY(-200deg);
+    opacity: 0.8;
+    z-index: 0;
+    animation: moving-grass--2 1.5s linear infinite;
+}
+
+.flower__grass--top {
+    width: 7vmin;
+    height: 10vmin;
+    border-top-right-radius: 100%;
+    border-right: var(--line-w) solid var(--c);
+    transform-origin: bottom center;
+    transform: rotate(-2deg);
+}
+
+.flower__grass--bottom {
+    margin-top: -2px;
+    width: var(--line-w);
+    height: 25vmin;
+    background-image: linear-gradient(to top, transparent, var(--c));
+}
+
+.flower__grass__leaf {
+    --size: 10vmin;
+    position: absolute;
+    width: calc(var(--size) * 2.1);
+    height: var(--size);
+    border-radius: var(--size) var(--size) 0 0;
+    background-image: linear-gradient(to top, transparent, transparent 30%, var(--c));
+}
+
+.flower__grass__leaf--1 {
+    top: -6%;
+    left: 30%;
+    --size: 6vmin;
+    transform: rotate(-20deg);
+    animation: growing-grass-ans--1 2s 2.6s backwards;
+}
+
+@keyframes growing-grass-ans--1 {
+    from {
+        transform-origin: bottom left;
+        transform: rotate(-20deg) scale(0);
+    }
+}
+
+.flower__grass__leaf--2 {
+    top: -5%;
+    left: -110%;
+    --size: 6vmin;
+    transform: rotate(10deg);
+    animation: growing-grass-ans--2 2s 2.4s linear backwards;
+}
+
+@keyframes growing-grass-ans--2 {
+    from {
+        transform-origin: bottom right;
+        transform: rotate(10deg) scale(0);
+    }
+}
+
+.flower__grass__leaf--3 {
+    top: 5%;
+    left: 60%;
+    --size: 8vmin;
+    transform: rotate(-18deg) rotateX(-20deg);
+    animation: growing-grass-ans--3 2s 2.2s linear backwards;
+}
+
+@keyframes growing-grass-ans--3 {
+    from {
+        transform-origin: bottom left;
+        transform: rotate(-18deg) rotateX(-20deg) scale(0);
+    }
+}
+
+.flower__grass__leaf--4 {
+    top: 6%;
+    left: -135%;
+    --size: 8vmin;
+    transform: rotate(2deg);
+    animation: growing-grass-ans--4 2s 2s linear backwards;
+}
+
+@keyframes growing-grass-ans--4 {
+    from {
+        transform-origin: bottom right;
+        transform: rotate(2deg) scale(0);
+    }
+}
+
+.flower__grass__leaf--5 {
+    top: 20%;
+    left: 60%;
+    --size: 10vmin;
+    transform: rotate(-24deg) rotateX(-20deg);
+    animation: growing-grass-ans--5 2s 1.8s linear backwards;
+}
+
+@keyframes growing-grass-ans--5 {
+    from {
+        transform-origin: bottom left;
+        transform: rotate(-24deg) rotateX(-20deg) scale(0);
+    }
+}
+
+.flower__grass__leaf--6 {
+    top: 22%;
+    left: -180%;
+    --size: 10vmin;
+    transform: rotate(10deg);
+    animation: growing-grass-ans--6 2s 1.6s linear backwards;
+}
+
+@keyframes growing-grass-ans--6 {
+    from {
+        transform-origin: bottom right;
+        transform: rotate(10deg) scale(0);
+    }
+}
+
+.flower__grass__leaf--7 {
+    top: 39%;
+    left: 70%;
+    --size: 10vmin;
+    transform: rotate(-10deg);
+    animation: growing-grass-ans--7 2s 1.4s linear backwards;
+}
+
+@keyframes growing-grass-ans--7 {
+    from {
+        transform-origin: bottom left;
+        transform: rotate(-10deg) scale(0);
+    }
+}
+
+.flower__grass__leaf--8 {
+    top: 40%;
+    left: -215%;
+    --size: 11vmin;
+    transform: rotate(10deg);
+    animation: growing-grass-ans--8 2s 1.2s linear backwards;
+}
+
+@keyframes growing-grass-ans--8 {
+    from {
+        transform-origin: bottom right;
+        transform: rotate(10deg) scale(0);
+    }
+}
