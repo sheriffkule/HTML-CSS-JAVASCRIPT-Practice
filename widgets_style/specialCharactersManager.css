@@ -1,0 +1,115 @@
+:root {
+    --primary: #4361ee;
+    --secondary: #3f37c9;
+    --accent: #4895ef;
+    --light: #f1f2fa;
+    --dark: #212529;
+    --success: #4cc9f0;
+    --gray: #adb5bd;
+    --card-bg: rgb(255 255 255 / 0.9);
+    --bg-gradient: linear-gradient(135deg, var(--primary), var(--secondary))
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+body {
+    background: linear-gradient(135deg, #e1e5eb, #627188);
+    color: var(--dark);
+    line-height: 1.5;
+    min-height: 100dvh;
+    padding: 20px;
+}
+
+.container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 20px;
+}
+
+header {
+    text-align: center;
+    margin-bottom: 30px;
+    position: relative;
+
+    i {
+        font-size: clamp(2rem, 5vw, 2.5rem);
+        margin-right: 8px;
+        color: var(--primary);
+    }
+}
+
+.app-title {
+    font-size: clamp(2rem, 5vw, 2.5rem);
+    margin-bottom: 10px;
+    background: var(--bg-gradient);
+    display: inline-block;
+    background-clip: text;
+    -webkit-background-clip: text;
+    color: transparent;
+}
+
+.app-description {
+    opacity: 0.8;
+    max-width: 60ch;
+    margin: 0 auto 20px;
+    text-wrap: pretty;
+}
+
+.controls {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+.search-box {
+    flex-grow: 1;
+    max-width: 400px;
+    position: relative;
+
+    input {
+        width: 100%;
+        padding: 12px 20px 12px 40px;
+        border: 2px solid #e9ecef;
+        border-radius: 30px;
+        font-size: 1rem;
+        transition: all 0.3s;
+        background-color: white;
+
+        &:focus {
+            border-color: var(--accent);
+            outline: transparent;
+            box-shadow: 0 0 0 3px rgb(72 149 239 / 0.2);
+            background-color: #d6e4ec;
+        }
+        &:focus ~ i {
+            color: var(--success);
+            transform-origin: center center;
+            transform: translateY(-10px) scale(1.1) rotate(43deg);
+        }
+    }
+    i {
+        position: absolute;
+        left: 15px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--gray);
+        transition: all 0.3s;
+    }
+}
+
+input[type="text"]::placeholder {
+    transform-origin: left;
+    transition: transform 0.3s;
+}
+
+input[type="text"]:focus::placeholder {
+    transform: scaleX(0);
+}

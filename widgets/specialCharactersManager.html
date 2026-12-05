@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Special Characters Manager</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/all.min.css" />
+    <link rel="stylesheet" href="/widgets_style/specialCharactersManager.css" />
+  </head>
+  <body>
+    <main class="container">
+      <header>
+        <i class="fa-solid fa-code"></i>
+        <h1 class="app-title">Special Characters Manager</h1>
+        <p class="app-description">
+          Browse special characters with their Alt codes. Click any character to copy it to clipboard.
+        </p>
+      </header>
+
+      <section class="controls">
+        <article class="search-box">
+            <input type="text" id="searchInput" placeholder="Search characters by name or code" />
+            <i class="fas fa-search"></i>
+        </article>
+      </section>
+
+      <section class="category-selector">
+        <select id="categorySelect">
+          <option value="all">All Categories</option>
+          <option value="arrows">Arrows</option>
+          <option value="currency">Currency</option>
+          <option value="math">Math</option>
+          <option value="punctuation">Punctuation</option>
+          <option value="symbols">Symbols</option>
+          <option value="shapes">Shapes</option>
+          <option value="emoji">Emoji</option>
+          <option value="latin"></option>
+          <option value="greek">Greek</option>
+        </select>
+      </section>
+
+      <section class="characters-container" id="charactersContainer">
+        <!-- Characters will be loaded here -->
+      </section>
+
+      <div class="toast" id="toast"></div>
+    </main>
+
+    <script src="/widgets_script/specialCharactersManager.js"></script>
+  </body>
+</html>
