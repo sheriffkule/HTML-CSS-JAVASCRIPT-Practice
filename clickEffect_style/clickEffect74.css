@@ -5,7 +5,7 @@
 }
 
 :root {
-    --dark: #000
+    --dark: #000;
 }
 
 body {
@@ -15,13 +15,14 @@ body {
     min-height: 100dvh;
     background: var(--dark);
     overflow: hidden;
-    perspective: 1000;
+    perspective: 1000px;
 }
 
 header {
-    align-self: flex-start;
-    margin-block: 30px 20px;
+    position: absolute;
+    top: 30px;
     text-align: center;
+    z-index: 1000;
 }
 
 .title {
@@ -59,7 +60,7 @@ header {
                     radial-gradient(ellipse at bottom, var(--dark), rgb(145 233 255 / 0.2)),
                     repeating-linear-gradient(220deg, black 0px, black 19px, transparent 19px, transparent 22px),
                     repeating-linear-gradient(189deg, black 0px, black 19px, transparent 19px, transparent 22px),
-                    repeating-linear-gradient(148px, black 0px, black 19px, transparent 19px, transparent 19px),
+                    repeating-linear-gradient(148deg, black 0px, black 19px, transparent 19px, transparent 22px),
                     linear-gradient(90deg, #00fffa, #f0f0f0);
 }
 
@@ -78,29 +79,35 @@ header {
 
 .flower--1 {
     animation: moving-flower-1 4s linear infinite;
+}
 
-    .flower__line {
+.flower--1 .flower__line {
         height: 70vmin;
         animation-delay: 0.3s;
     }
-    .flower__line__leaf--1 {
-        animation: blooming-leaf-right var(--fl-speed) 1.6s backwards;
-    }
-    .flower__line__leaf--2 {
-        animation: blooming-leaf-right var(--fl-speed) 1.4s backwards;
-    }
-    .flower__line__leaf--3 {
-        animation: blooming-leaf-right var(--fl-speed) 1.2s backwards;
-    }
-    .flower__line__leaf--4 {
-        animation: blooming-leaf-right var(--fl-speed) 1s backwards;
-    }
-    .flower__line__leaf--5 {
-        animation: blooming-leaf-right var(--fl-speed) 1.8s backwards;
-    }
-    .flower__line__leaf--6 {
-        animation: blooming-leaf-right var(--fl-speed) 2s backwards;
-    }
+
+.flower--1 .flower__line__leaf--1 {
+    animation: blooming-leaf-right var(--fl-speed) 1.6s backwards;
+}
+
+.flower--1 .flower__line__leaf--2 {
+    animation: blooming-leaf-right var(--fl-speed) 1.4s backwards;
+}
+
+.flower--1 .flower__line__leaf--3 {
+    animation: blooming-leaf-right var(--fl-speed) 1.2s backwards;
+}
+
+.flower--1 .flower__line__leaf--4 {
+    animation: blooming-leaf-right var(--fl-speed) 1s backwards;
+}
+
+.flower--1 .flower__line__leaf--5 {
+    animation: blooming-leaf-right var(--fl-speed) 1.8s backwards;
+}
+
+.flower--1 .flower__line__leaf--6 {
+    animation: blooming-leaf-right var(--fl-speed) 2s backwards;
 }
 
 .flower--2 {
@@ -132,7 +139,7 @@ header {
     animation: moving-flower-3 4s linear infinite;
 
     .flower__line {
-        animation-delay: 0.9rem;
+        animation-delay: 0.9s;
     }
     .flower__line__leaf--1 {
         animation: blooming-leaf-right var(--fl-speed) 2.5s backwards;
@@ -255,6 +262,7 @@ header {
     background-image: linear-gradient(to left, rgb(0 0 0 / 0.2), transparent, rgb(255 255 255 / 0.2)),
     linear-gradient(to top, transparent 10%, #14757a, #39c6d6);
     box-shadow: inset 0 0 2px rgb(0 0 0 / 0.5);
+    animation: grow-flower-tree 4s backwards;
 }
 
 .flower__line__leaf {
@@ -638,12 +646,12 @@ header {
 
 .flower__g-front {
     position: absolute;
-    bottom: 6vmin;
-    left: 2.5vmin;
+    bottom: 29vmin;
+    left: 4.5vmin;
     z-index: 100;
-    transform-origin: bottom center;
+    transform-origin: center 25vmin;
     transform: rotate(-28deg) rotateY(30deg) scale(1.04);
-    animation: flower__g-front-ans 2s linear infinite;
+    animation: flower__g-front-ans 2s ease-in-out infinite;
 }
 
 @keyframes flower__g-front-ans {
@@ -651,7 +659,7 @@ header {
         transform: rotate(-28deg) rotateY(30deg) scale(1.04);
     }
     50% {
-        transform: rotate(-35deg) rotateY(40deg) scale(1.04);
+        transform: rotate(-35deg) rotateY(20deg) scale(1.04);
     }
 }
 
@@ -1055,4 +1063,127 @@ header {
     50% {
         transform: rotateY(-180deg) rotate(-20deg) scale(1.1);
     }
+}
+
+.grow-ans {
+    animation: grow-ans 2s var(--d) backwards;
+}
+
+@keyframes grow-ans {
+    from {
+        transform: scale(0);
+        opacity: 0;
+    }
+}
+
+@keyframes light-ans {
+    from {
+        opacity: 0;
+        transform: translateY(0vmin);
+    }
+    25% {
+        opacity: 1;
+        transform: translateY(-5vmin) translateX(-2vmin);
+    }
+    50% {
+        opacity: 1;
+        transform: translateY(-15vmin) translateX(2vmin);
+        filter: blur(0.2vmin);
+    }
+    75% {
+        transform: translateY(-20vmin) translateX(-2vmin);
+        filter: blur(0.2vmin);
+    }
+    to {
+        transform: translateY(-30vmin);
+        opacity: 0;
+        filter: blur(1vmin);
+    }
+}
+
+@keyframes moving-flower-1 {
+    from, to {
+        transform: rotate(2deg);
+    }
+    50% {
+        transform: rotate(-2deg);
+    }
+}
+
+@keyframes moving-flower-2 {
+    from, to {
+        transform: rotate(18deg);
+    }
+    50% {
+        transform: rotate(14deg);
+    }
+}
+
+
+@keyframes moving-flower-3 {
+    from, to {
+        transform: rotate(-18deg);
+    }
+    50% {
+        transform: rotate(-20deg) rotateY(-18deg);
+    }
+}
+
+@keyframes blooming-leaf-right {
+    from {
+        transform-origin: left;
+        transform: rotate(70deg) rotateY(30deg) scale(0);
+    }
+}
+
+@keyframes blooming-leaf-left {
+    from {
+        transform-origin: right;
+        transform: rotate(-70deg) rotateY(30deg) scale(0);
+    }
+}
+
+@keyframes grow-flower-tree {
+    from {
+        height: 0;
+        border-radius: 1vmin;
+    }
+}
+
+@keyframes blooming-flower {
+    from {
+        transform: scale(0);
+    }
+}
+
+@keyframes moving-grass {
+    from, to {
+        transform: rotate(-48deg) rotateY(40deg);
+    }
+    50% {
+        transform: rotate(-50deg) rotateY(40deg);
+    }
+}
+
+@keyframes moving-grass--2 {
+    from, to {
+        transform: scale(0.5) rotate(75deg) rotateX(10deg) rotateY(-200deg);
+    }
+    50% {
+        transform: scale(0.5) rotate(79deg) rotateX(10deg) rotateY(-200deg);
+    }
+}
+
+.growing-grass {
+    animation: growing-grass-ans 1s 2s backwards;
+}
+
+@keyframes growing-grass-ans {
+    from {
+        transform: scale(0);
+    }
+}
+
+.not-loaded * {
+    animation-play-state: paused !important;
 }
