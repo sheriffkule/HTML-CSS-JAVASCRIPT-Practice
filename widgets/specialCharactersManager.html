@@ -8,6 +8,15 @@
     <link rel="stylesheet" href="/widgets_style/specialCharactersManager.css" />
   </head>
   <body>
+    <button
+      class="theme-toggle"
+      id="themeToggle"
+      type="button"
+      title="Dark / Light Theme"
+      aria-label="Switch to dark mode"
+      aria-pressed="false">
+      <i class="fas fa-moon" aria-hidden="true"></i>
+    </button>
     <main class="container">
       <header>
         <i class="fa-solid fa-code"></i>
@@ -19,8 +28,8 @@
 
       <section class="controls">
         <article class="search-box">
-            <input type="text" id="searchInput" placeholder="Search characters by name or code" />
-            <i class="fas fa-search"></i>
+          <input type="text" id="searchInput" placeholder="Search characters by name or code" />
+          <i class="fas fa-search"></i>
         </article>
       </section>
 
@@ -34,7 +43,7 @@
           <option value="symbols">Symbols</option>
           <option value="shapes">Shapes</option>
           <option value="emoji">Emoji</option>
-          <option value="latin"></option>
+          <option value="latin">Latin</option>
           <option value="greek">Greek</option>
         </select>
       </section>
@@ -45,6 +54,11 @@
 
       <div class="toast" id="toast"></div>
     </main>
+
+    <footer class="footer__copy">
+      © <time datetime="" id="year"></time> Made with <span>♥</span> by
+      <em><abbr title="Web Developer Frontend Master">SheriffKule</abbr></em> from XXIII century
+    </footer>
 
     <script src="/widgets_script/specialCharactersManager.js"></script>
   </body>
