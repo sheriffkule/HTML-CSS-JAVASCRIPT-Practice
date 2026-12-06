@@ -6,7 +6,9 @@ document.addEventListener('DOMContentLoaded', function () {
   const barcodeWidth = document.getElementById('barcodeWidth');
   const barcodeHeight = document.getElementById('barcodeHeight');
   const barcodeColor = document.getElementById('barcodeColor');
+  const barcodeColorValue = document.getElementById('barcodeColorValue')
   const barcodeBgColor = document.getElementById('barcodeBgColor');
+  const barcodeBgColorValue = document.getElementById('barcodeBgColorValue')
   const textColor = document.getElementById('textColor');
   const fontSize = document.getElementById('fontSize');
   const showText = document.getElementById('showText');
@@ -29,17 +31,20 @@ document.addEventListener('DOMContentLoaded', function () {
   themeToggle.addEventListener('click', toggleTheme);
 
   // Range value displays
-  barcodeWidth.addEventListener('input', () => (widthValue.textContent = barcodeWidth.value));
-  barcodeHeight.addEventListener('input', () => (heightValue.textContent = barcodeHeight.value));
-  fontSize.addEventListener('input', () => (fontSizeValue.textContent = fontSize.value));
+  barcodeWidth.addEventListener('input', () => (widthValue.textContent = `${barcodeWidth.value}px`));
+  barcodeHeight.addEventListener('input', () => (heightValue.textContent = `${barcodeHeight.value}px`));
+  fontSize.addEventListener('input', () => (fontSizeValue.textContent = `${fontSize.value}px`));
+  textColor.addEventListener('input', updateTextColor);
+  barcodeColor.addEventListener('change', () => barcodeColorValue.textContent = barcodeColor.value)
+  barcodeBgColor.addEventListener('change', () => barcodeBgColorValue.textContent = barcodeBgColor.value)
 
   // Generate barcode on load
   generateBarcode();
 
   // Event listeners
   generateBtn.addEventListener('click', generateBarcode);
-  downloadPngBtn.addEventListener('click', downloadPng);
-  downloadSvgBtn.addEventListener('click', downloadSvg);
+  downloadPngBtn.addEventListener('click', downloadAsPng);
+  downloadSvgBtn.addEventListener('click', downloadAsSvg);
   savePresetBtn.addEventListener('click', saveCurrentAsPreset);
 
   // Preset buttons
@@ -49,12 +54,25 @@ document.addEventListener('DOMContentLoaded', function () {
 
   // Generate barcode function
   function generateBarcode() {
+    if (typeof JsBarcode !== 'function') {
+      alert('Barcode library could not be loaded.');
+      return;
+    }
+
+    const value = barcodeValue.value.trim();
+    if (!value) {
+      alert('Enter a value to generate the barcode.');
+      barcodeValue.focus();
+      return;
+    }
+
+    const customText = barcodeText.value.trim();
     const options = {
       format: barcodeType.value,
       width: parseFloat(barcodeWidth.value),
       height: parseInt(barcodeHeight.value),
       displayValue: showText.checked,
-      text: barcodeText.checked ? barcodeValue.value : '',
+      text: showText.checked ? customText || value : '',
       fontOptions: 'bold',
       font: 'Arial',
       textAlign: 'center',
@@ -71,17 +89,11 @@ document.addEventListener('DOMContentLoaded', function () {
     };
 
     try {
-      jsBarcode('#barcode', barcodeValue.value, options);
+      JsBarcode('#barcode', value, options);
 
       // Update details
       updateBarcodeDetails();
-
-      // Change text color (requires manual SVG manipulation)
-      const svg = document.querySelector('#barcode svg');
-      if (svg) {
-        const textElements = svg.querySelectorAll('text');
-        textElements.forEach((text) => text.setAttribute('fill', textColor.value));
-      }
+      updateTextColor();
     } catch (error) {
       alert('Error generating barcode: ' + error.message);
       console.error('Barcode generation error:', error);
@@ -90,63 +102,100 @@ document.addEventListener('DOMContentLoaded', function () {
 
   // Update barcode details
   function updateBarcodeDetails() {
-    detailType.textContent = barcodeType;
-    detailValue.textContent = barcodeValue;
+    detailType.textContent = barcodeType.value;
+    detailValue.textContent = barcodeValue.value.trim();
 
-    const svg = document.querySelector('#barcode svg');
+    const svg = document.getElementById('barcode');
     if (svg) {
       const width = svg.getAttribute('width');
       const height = svg.getAttribute('height');
-      detailDimensions.textContent = `${Math.round(width)}px ${Math.round(height)}px`;
+      detailDimensions.textContent = `${Math.round(parseFloat(width))}px • ${Math.round(parseFloat(height))}px`;
     }
 
     const now = new Date().toLocaleString();
     detailTime.textContent = now;
   }
 
-  // Download as PNG
-  function downloadAsPng() {
-    const svg = document.querySelector('#barcode svg');
+  function getBarcodeSvg() {
+    const svg = document.getElementById('barcode');
+    return svg && svg.querySelector('rect, path') ? svg : null;
+  }
+
+  function serializeBarcodeSvg(svg) {
+    const standaloneSvg = svg.cloneNode(true);
+    standaloneSvg.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+    standaloneSvg.setAttribute('xmlns:xlink', 'http://www.w3.org/1999/xlink');
+    return new XMLSerializer().serializeToString(standaloneSvg);
+  }
+
+  function updateTextColor() {
+    const svg = document.getElementById('barcode');
     if (!svg) return;
 
-    const svgData = new XMLSerializer().serializeToString(svg);
-    const canvas = document.createElement('canvas');
-    const ctx = canvas.getContext('2d');
-    const img = new Image();
+    svg.querySelectorAll('text').forEach((text) => {
+      text.setAttribute('fill', textColor.value);
+      text.style.fill = textColor.value;
+    });
+  }
 
-    img.onload = function () {
-      canvas.width = img.width;
-      canvas.height = img.height;
-      ctx.drawImage(img, 0, 0);
+  function downloadBlob(blob, filename) {
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.download = filename;
+    link.href = url;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
 
-      const pngFile = canvas.toDataURL('image/png');
-      const link = document.createElement('a');
-      link.download = `barcode-${barcodeType.value}-${Date.now()}.png`;
-      link.href = pngFile;
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
+  // Download as PNG
+  function downloadAsPng() {
+    const svg = getBarcodeSvg();
+    if (!svg) {
+      alert('Generate a barcode before downloading.');
+      return;
+    }
+
+    const svgUrl = URL.createObjectURL(new Blob([serializeBarcodeSvg(svg)], { type: 'image/svg+xml;charset=utf-8' }));
+    const image = new Image();
+    image.onload = () => {
+      URL.revokeObjectURL(svgUrl);
+      const canvas = document.createElement('canvas');
+      canvas.width = image.naturalWidth || parseFloat(svg.getAttribute('width'));
+      canvas.height = image.naturalHeight || parseFloat(svg.getAttribute('height'));
+      const context = canvas.getContext('2d');
+      if (!context || !canvas.width || !canvas.height) {
+        alert('Unable to create the PNG download.');
+        return;
+      }
+
+      context.drawImage(image, 0, 0, canvas.width, canvas.height);
+      canvas.toBlob((blob) => {
+        if (!blob) {
+          alert('Unable to create the PNG download.');
+          return;
+        }
+        downloadBlob(blob, `barcode-${barcodeType.value}-${Date.now()}.png`);
+      }, 'image/png');
     };
-
-    img.src = 'data:image/svg+xml;base64,' + btoa(encodeURIComponent(svgData));
+    image.onerror = () => {
+      URL.revokeObjectURL(svgUrl);
+      alert('Unable to create the PNG download.');
+    };
+    image.src = svgUrl;
   }
 
   // Download as SVG
   function downloadAsSvg() {
-    const svg = document.querySelector('#barcode svg');
-    if (!svg) return;
+    const svg = getBarcodeSvg();
+    if (!svg) {
+      alert('Generate a barcode before downloading.');
+      return;
+    }
 
-    const svgData = new XMLSerializer().serializeToString(svg);
-    const blob = new Blob([svgData], { type: 'image/svg+xml;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-
-    const link = document.createElement('a');
-    link.download = `barcode-${barcodeType.value}-${Date.now()}.svg`;
-    link.href = url;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    URL.revokeObjectURL(url);
+    const blob = new Blob([serializeBarcodeSvg(svg)], { type: 'image/svg+xml;charset=utf-8' });
+    downloadBlob(blob, `barcode-${barcodeType.value}-${Date.now()}.svg`);
   }
 
   // Save current settings as preset
@@ -168,11 +217,132 @@ document.addEventListener('DOMContentLoaded', function () {
       quietZone: addQuietZone.checked,
     };
 
-    let presets = JSON.parse(localStorage.getItem('barcodePresets') || '[]');
-    presets.push(preset);
-    localStorage.setItem(`barcodePreset_${presetName}`, JSON.stringify(presets));
+    try {
+      localStorage.setItem(`barcodePreset_${presetName}`, JSON.stringify(preset));
+
+      let presetNames = JSON.parse(localStorage.getItem('barcodePresets') || '[]');
+      if (!Array.isArray(presetNames)) presetNames = [];
+      if (!presetNames.includes(presetName)) {
+        presetNames.push(presetName);
+        localStorage.setItem('barcodePresets', JSON.stringify(presetNames));
+      }
+    } catch (error) {
+      alert('Unable to save this preset.');
+      console.error('Preset save error:', error);
+      return;
+    }
 
     alert(`Preset ${presetName} saved successfully!`);
+  }
+
+  // Apply preset
+  function applyPreset(presetName) {
+    const presetKey = `barcodePreset_${presetName}`;
+    let preset;
+
+    // Build-in presets
+    if (presetName === 'retail') {
+      preset = {
+        type: 'EAN13',
+        value: '123456789012',
+        text: 'PRODUCT-123',
+        width: 2,
+        height: 100,
+        color: '#000000',
+        bgColor: '#ffffff',
+        textColor: '#000000',
+        fontSize: 16,
+        showText: true,
+        quietZone: true,
+      };
+    } else if (presetName === 'shipping') {
+      preset = {
+        type: 'CODE128',
+        value: 'SHIP-' + Math.floor(Math.random() * 10000),
+        text: '',
+        width: 2.5,
+        height: 80,
+        color: '#0066cc',
+        bgColor: '#ffffff',
+        textColor: '#0066cc',
+        fontSize: 14,
+        showText: false,
+        quietZone: true,
+      };
+    } else if (presetName === 'inventory') {
+      preset = {
+        type: 'CODE39',
+        value: 'INV-' + Math.floor(Math.random() * 100000),
+        text: 'INVENTORY',
+        width: 1.5,
+        height: 120,
+        color: '#333333',
+        bgColor: '#f0f0f0',
+        textColor: '#333333',
+        fontSize: 18,
+        showText: true,
+        quietZone: false,
+      };
+    } else {
+      // Try to load from localStorage
+      const presetData = localStorage.getItem(presetKey);
+      if (!presetData) {
+        alert(`Preset ${presetName} not found!`);
+        return;
+      }
+      try {
+        preset = JSON.parse(presetData);
+        if (Array.isArray(preset)) preset = preset[preset.length - 1];
+      } catch (error) {
+        alert(`Preset ${presetName} is invalid!`);
+        console.error('Preset load error:', error);
+        return;
+      }
+    }
+
+    // Apply preset values
+    barcodeType.value = preset.type;
+    barcodeValue.value = preset.value;
+    barcodeText.value = preset.text || '';
+    barcodeWidth.value = preset.width;
+    barcodeHeight.value = preset.height;
+    barcodeColor.value = preset.color;
+    barcodeBgColor.value = preset.bgColor;
+    textColor.value = preset.textColor;
+    fontSize.value = preset.fontSize;
+    showText.checked = preset.showText;
+    addQuietZone.checked = preset.quietZone;
+
+    // Update displayed values
+    widthValue.textContent = preset.width;
+    heightValue.textContent = preset.height;
+    fontSizeValue.textContent = preset.fontSize;
+    generateBarcode();
+  }
+
+  // Toggle theme
+  function toggleTheme() {
+    const currentTheme = document.documentElement.getAttribute('data-theme');
+    const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', newTheme);
+
+    // Update icon
+    const icon = themeToggle.querySelector('i');
+    icon.className = newTheme === 'dark' ? 'fas fa-sun' : 'fas fa-moon';
+
+    // save preferences
+    localStorage.setItem('themePreference', newTheme);
+  }
+
+  // Check for saved theme preference
+  const savedTheme = localStorage.getItem('themePreference');
+  if (savedTheme) {
+    document.documentElement.setAttribute('data-theme', savedTheme);
+    const icon = themeToggle.querySelector('i');
+    icon.className = savedTheme === 'dark' ? 'fas fa-sun' : 'fas fa-moon';
+  } else {
+    const icon = themeToggle.querySelector('i');
+    icon.className = 'fas fa-sun';
   }
 
   // Changing colors on input type range track
