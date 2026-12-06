@@ -1,0 +1,58 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,100..900&display=swap');
+
+:root {
+    --primary: #4361ee;
+    --secondary: #3f37c9;
+    --accent: #4895ef;
+    --light: #f1f2fa;
+    --dark: #212529;
+    --success: #4cc9f0;
+    --warning: #f8961e;
+    --danger: #f72585;
+    --text: #333;
+    --bg: #d3d3d3;
+    --card: #e1e2ea;
+    --border-color: #bfc3c7;
+    --shadow: 0 4px 8px rgb(0 0 0 / 0.15);
+    --transition: all 0.3s ease;
+}
+
+[data-theme="dark"] {
+    --primary: #4895ef;
+    --secondary: #4361ee;
+    --accent: #3f37c9;
+    --light: #343a40;
+    --dark: #f1f2fa;
+    --text: #f1f2fa;
+    --bg: #212529;
+    --card: #343a40;
+    --border-color: #495057;
+    --shadow: 0 4px 8px rgb(255 255 255 / 0.15);
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Inter', 'Segoe UI', sans-serif;
+    background-color: var(--bg);
+    color: var(--text);
+    transition: var(--transition);
+    line-height: 1.5;
+}
+
+.app-container {
+    display: flex;
+    flex-direction: column;
+    min-height: 100dvh;
+}
+
+.app-header {
+    background: linear-gradient(to right, var(--primary), var(--secondary), var(--accent));
+    color: white;
+    padding-block: 1rem;
+    box-shadow: var(--shadow);
+}
