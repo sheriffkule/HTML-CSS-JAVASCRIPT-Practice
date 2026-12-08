@@ -1,0 +1,122 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 20px;
+    min-height: 100dvh;
+    background-image: linear-gradient(to top, #fad0c4, #ffd1ff);
+    user-select: none;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+h1 {
+    margin: 0;
+    font-size: 40px;
+    color: #272727;
+}
+
+#slider {
+    position: relative;
+    width: 50%;
+    height: 32vw;
+    font-family: Helvetica, sans-serif;
+    perspective: 1400px;
+    transform-style: preserve-3d;
+}
+
+.inputs {
+    display: flex;
+
+}
+
+input[type="radio"] {
+    position: relative;
+    top: 108%;
+    left: 40%;
+    width: 18px;
+    height: 18px;
+    transform: translate(-50%, -18px);
+    margin: 0 15px 0 0;
+    opacity: 0.6;
+    cursor: pointer;
+
+    &:nth-child(5) {
+        margin-right: 0;
+    }
+    &:checked {
+        opacity: 1;
+    }
+}
+
+#slider label,
+#slider label img {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    left: 0;
+    top: 0;
+    color: white;
+    font-size: 70px;
+    font-weight: bold;
+    border-radius: 4px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.4s ease;
+}
+
+#s1:checked ~ #slide1,
+#s2:checked ~ #slide2,
+#s3:checked ~ #slide3,
+#s4:checked ~ #slide4,
+#s5:checked ~ #slide5 {
+    box-shadow: 0 14px 26px rgb(0 0 0 / 0.3),
+    0 12px 6px rgb(0 0 0 / 0.2);
+    transform: translate3d(0%, 0, 0px);
+}
+
+#s1:checked ~ #slide2,
+#s2:checked ~ #slide3,
+#s3:checked ~ #slide4,
+#s4:checked ~ #slide5,
+#s5:checked ~ #slide1 {
+    box-shadow: 0 6px 10px rgb(0 0 0 / 0.3),
+    0 2px 2px rgb(0 0 0 / 0.2);
+    transform: translate3d(20%, 0, -100px);
+}
+
+#s1:checked ~ #slide3,
+#s2:checked ~ #slide4,
+#s3:checked ~ #slide5,
+#s4:checked ~ #slide1,
+#s5:checked ~ #slide2 {
+    box-shadow: 0 2px 4px rgb(0 0 0 / 0.4);
+    transform: translate3d(40%, 0, -250px);
+}
+
+#s1:checked ~ #slide4,
+#s2:checked ~ #slide5,
+#s3:checked ~ #slide1,
+#s4:checked ~ #slide2,
+#s5:checked ~ #slide3 {
+    box-shadow: 0 2px 4px rgb(0 0 0 / 0.4);
+    transform: translate3d(-40%, 0, -250px);
+}
+
+#s1:checked ~ #slide5,
+#s2:checked ~ #slide1,
+#s3:checked ~ #slide2,
+#s4:checked ~ #slide3,
+#s5:checked ~ #slide4 {
+    box-shadow: 0 6px 10px rgb(0 0 0 / 0.3),
+    0 2px 2px rgb(0 0 0 / 0.2);
+    transform: translate3d(-20%, 0, -100px);
+}
