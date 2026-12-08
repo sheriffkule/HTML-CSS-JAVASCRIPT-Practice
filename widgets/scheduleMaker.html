@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Schedule Maker App</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/all.min.css" />
+
+    <link rel="stylesheet" href="/widgets_style/scheduleMaker.css" />
+  </head>
+  <body>
+    <main class="container">
+      <h1 class="title">Schedule Maker App</h1>
+      <form id="timetable-form">
+        <fieldset class="form-group">
+          <label for="subject">Subject:</label>
+          <input type="text" id="subject" required placeholder="Enter Subject" />
+        </fieldset>
+        <fieldset class="form-group">
+          <label for="start-time">Start Time:</label>
+          <input type="time" id="start-time" required />
+        </fieldset>
+        <fieldset class="form-group">
+          <label for="end-time">End Time:</label>
+          <input type="time" id="end-time" required />
+        </fieldset>
+        <fieldset class="form-group">
+          <label for="days">Days:</label>
+          <div class="checkbox-group" id="days">
+            <label><input type="checkbox" value="Monday" />Monday</label>
+            <label><input type="checkbox" value="Tuesday" />Tuesday</label>
+            <label><input type="checkbox" value="Wednesday" />Wednesday</label>
+            <label><input type="checkbox" value="Thursday" />Thursday</label>
+            <label><input type="checkbox" value="Friday" />Friday</label>
+            <label><input type="checkbox" value="Saturday" />Saturday</label>
+          </div>
+        </fieldset>
+        <button type="submit" class="btn">Add To Schedule</button>
+      </form>
+
+      <table class="timetable" id="timetable">
+        <thead>
+          <tr>
+            <th>Time</th>
+            <th>Monday</th>
+            <th>Tuesday</th>
+            <th>Wednesday</th>
+            <th>Thursday</th>
+            <th>Friday</th>
+            <th>Saturday</th>
+          </tr>
+        </thead>
+        <tbody class="timetable-body"></tbody>
+      </table>
+    </main>
+
+    <script src="/widgets_script/scheduleMaker.js"></script>
+  </body>
+</html>
