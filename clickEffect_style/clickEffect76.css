@@ -1,0 +1,91 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,100..900&display=swap');
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Inter', sans-serif;
+}
+
+body {
+    min-height: 100dvh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #e3f2fd, #7a9db6);
+}
+
+.main {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 20px;
+}
+
+h1 {
+    color: #333;
+}
+
+.container {
+    background: radial-gradient(circle at center, #f0f0f0, #c0c0c0);
+    padding: 30px;
+    display: flex;
+    box-shadow: 0 0 4px rgb(0 0 0 / 0.2);
+    border-radius: 8px;
+}
+
+.accordion {
+    width: 100%;
+    max-width: 530px;
+    margin: 0 15px;
+    padding: 15px;
+}
+
+.accordion-content {
+    margin-block: 10px;
+    border-radius: 4px;
+    background: #fff7f0;
+    border: 1px solid #efd6b3;
+    overflow: hidden;
+}
+
+.accordion-content.open .description {
+    height: auto;
+    padding: 10px 15px;
+}
+
+.accordion-content header {
+    display: flex;
+    min-height: 50px;
+    padding-inline: 15px;
+    cursor: pointer;
+    align-items: center;
+    justify-content: space-between;
+    transition: all 0.2s linear;
+}
+
+.accordion-content.open header {
+    min-height: 35px;
+}
+
+.accordion-content header .title {
+    font-size: 14px;
+    font-weight: 500;
+    color: #333;
+}
+
+.accordion-content header i {
+    font-size: 15px;
+    color: #333;
+}
+
+.accordion-content .description {
+    height: 0;
+    font-size: 12px;
+    color: #333;
+    font-weight: 400;
+    padding-inline: 15px;
+    overflow: hidden;
+    transition: height 0.2s linear, padding 0.2s linear;
+}
