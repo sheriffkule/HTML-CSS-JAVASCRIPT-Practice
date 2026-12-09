@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Location Time Clock Identifier</title>
+    <link rel="stylesheet" href="/widgets_style/locationTimeIndentifier.css" />
+  </head>
+  <body>
+    <div class="container">
+      <h1>Location Time Clock Identifier</h1>
+
+      <div class="location-select">
+        <label for="location">Select a Location:</label>
+        <select id="location">
+          <option value="">--Choose a Location--</option>
+          <option value="America/New_York">New York</option>
+          <option value="Europe/London">London</option>
+          <option value="Asia/Tokyo">Tokyo</option>
+          <option value="Australia/Sydney">Sydney</option>
+          <option value="Asia/Manila">Manila</option>
+          <option value="America/Los_Angeles">Los Angeles</option>
+          <option value="Europe/Paris">Paris</option>
+          <option value="Asia/Dubai">Dubai</option>
+          <option value="Asia/Singapore">Singapore</option>
+          <option value="Asia/Kolkata">Mumbai</option>
+          <option value="Asia/Shanghai">Shanghai</option>
+          <option value="Europe/Berlin">Berlin</option>
+          <option value="America/Chicago">Chicago</option>
+          <option value="America/Toronto">Toronto</option>
+          <option value="America/Sao_Paulo">Sao Paulo</option>
+          <option value="Africa/Johannesburg">Johannesburg</option>
+        </select>
+      </div>
+
+      <div class="time-display" id="timeDisplay" role="status" aria-live="polite">Select a location to see the time</div>
+
+      <footer>Powered by <a href="https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Intl/DateTimeFormat" target="_blank" rel="noopener noreferrer">Intl.DateTimeFormat</a></footer>
+    </div>
+
+    <script src="/widgets_script/locationTimeIndentifier.js"></script>
+  </body>
+</html>
