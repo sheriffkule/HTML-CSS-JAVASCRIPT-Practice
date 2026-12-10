@@ -1,0 +1,158 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+body {
+    background: linear-gradient(135deg, #f5f7fa, #a8b5ca);
+    color: #333;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 40px 20px;
+}
+
+.container {
+    max-width: 1400px;
+    width: 100%;
+}
+
+header {
+    text-align: center;
+    margin-bottom: 60px;
+}
+
+h1 {
+    font-size: 2.75rem;
+    margin-bottom: 15px;
+    background: linear-gradient(to right, #6a11cb, #2575fc);
+    display: inline-block;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+
+.subtitle {
+    font-size: 1.125rem;
+    color: #606060;
+    max-width: 70ch;
+    margin: 0 auto 30px;
+    text-wrap: pretty;
+}
+
+.toggle-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-bottom: 40px;
+    gap: 15px;
+}
+
+.toggle-label {
+    font-weight: 600;
+    color: #555;
+}
+
+.toggle-switch {
+    position: relative;
+    display: inline-block;
+    width: 60px;
+    height: 30px;
+
+    input {
+        opacity: 0;
+        width: 0;
+        height: 0;
+    }
+}
+
+.slider {
+    position: absolute;
+    cursor: pointer;
+    inset: 0;
+    background-color: #ccc;
+    transition: 0.4s;
+    border-radius: 34px;
+}
+
+.slider::before {
+    position: absolute;
+    content: '';
+    height: 22px;
+    width: 22px;
+    left: 4px;
+    bottom: 4px;
+    background-color: white;
+    border-radius: 50%;
+    transition: 0.4s;
+}
+
+input:checked + .slider {
+    background: linear-gradient(90deg, #6a11cb, #2575fc);
+}
+
+input:checked + .slider::before {
+    transform: translateX(30px);
+}
+
+.savings-badge {
+    background: #4caf50;
+    color: white;
+    padding: 4px 10px;
+    margin-bottom: 12px;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+.pricing-cards {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 20px;
+}
+
+.pricing-card {
+    background: #eee;
+    border-radius: 15px;
+    box-shadow: 0 10px 30px rgb(0 0 0 / 0.15),
+    inset 0 0 12px rgb(0 0 0 / 0.15);
+    padding: 35px 25px;
+    width: 260px;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+
+    &:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 15px 40px rgb(0 0 0 / 0.2),
+        inset 0 0 12px rgb(0 0 0 / 0.15);
+    }
+    &.popular {
+        border: 2px solid #6a11cb;
+        transform: scale(1.05);
+
+        &:hover {
+            transform: scale(1.05) translateY(-8px);
+        }
+    }
+    &.enterprise {
+        border: 2px solid #ff6b6b;
+    }
+}
+
+.popular-tag {
+    position: absolute;
+    top: 0;
+    right: 0;
+    background: linear-gradient(90deg, #6a11cb, #2575fc);
+    color: white;
+    padding: 8px 25px;
+    font-size: 0.8rem;
+    border-bottom-left-radius: 15px;
+}
