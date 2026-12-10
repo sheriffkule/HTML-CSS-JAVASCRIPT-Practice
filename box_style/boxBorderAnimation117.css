@@ -73,8 +73,8 @@ h1 {
     position: absolute;
     cursor: pointer;
     inset: 0;
-    background-color: #ccc;
-    transition: 0.4s;
+    background: #ccc;
+    transition: background 0.5s, opacity 0.5s;
     border-radius: 34px;
 }
 
@@ -85,13 +85,20 @@ h1 {
     width: 22px;
     left: 4px;
     bottom: 4px;
-    background-color: white;
+    background: white;
     border-radius: 50%;
     transition: 0.4s;
 }
 
 input:checked + .slider {
     background: linear-gradient(90deg, #6a11cb, #2575fc);
+    opacity: 1;
+    transition: opacity 0.5s;
+    transition-behavior: allow-discrete;
+
+    @starting-style {
+        opacity: 0;
+    }
 }
 
 input:checked + .slider::before {
@@ -155,4 +162,158 @@ input:checked + .slider::before {
     padding: 8px 25px;
     font-size: 0.8rem;
     border-bottom-left-radius: 15px;
+}
+
+.enterprise-tag {
+    position: absolute;
+    top: 0;
+    right: 0;
+    background: linear-gradient(90deg, #ff6b6b, #ff8e53);
+    color: white;
+    padding: 8px 25px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    border-bottom-left-radius: 15px;
+}
+
+.plan-name {
+    color: #606060;
+    font-weight: 700;
+    margin-bottom: 15px;
+    color: #333;
+}
+
+.plan-description {
+    color: #606060;
+    margin-bottom: 25px;
+    font-size: 0.95rem;
+    line-height: 1.5;
+    min-height: 70px;
+}
+
+.price {
+    margin-bottom: 30px;
+}
+
+.price-amount {
+    font-size: 2.75rem;
+    font-weight: 700;
+    color: #333;
+}
+
+.price-period {
+    color: #606060;
+    font-size: 1rem;
+}
+
+.price-note {
+    font-size: 0.9rem;
+    color: #888;
+    margin-top: 5px;
+}
+
+.features {
+    list-style: none;
+    margin-bottom: 35px;
+    flex-grow: 1;
+}
+
+.features li {
+    padding-block: 10px;
+    border-bottom: 1px solid #c0c0c0;
+    display: flex;
+    align-items: center;
+
+    &:last-child {
+        border-bottom: none;
+    }
+}
+
+.features i {
+    margin-right: 10px;
+    font-size: 1.1rem;
+}
+
+.fa-check {
+    color: #4caf50;
+}
+
+.fa-times {
+    color: #ccc;
+}
+
+.fa-star {
+    color: #ffc107;
+}
+
+.features .disabled {
+    color: #ccc;
+}
+
+.btn {
+    display: block;
+    width: 100%;
+    padding: 15px;
+    text-align: center;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    border: none;
+    text-decoration: none;
+}
+
+.btn-primary {
+    background: linear-gradient(90deg, #6a11cb, #2575fc);
+    color: white;
+
+    &:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 7px 15px rgb(106 17 203 / 0.3);
+        filter: saturate(1.5);
+    }
+}
+
+.btn-secondary {
+    background: linear-gradient(90deg, #ff6b6b, #ff8e53);
+    color: white;
+
+    &:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 7px 15px rgb(255 107 107 / 0.3);
+        filter: saturate(1.5);
+    }
+}
+
+.tooltip {
+    position: relative;
+    display: inline-block;
+    margin-left: 5px;
+    color: #888;
+    cursor: help;
+}
+
+.tooltip .tooltiptext {
+    visibility: hidden;
+    width: 200px;
+    background-color: #333;
+    color: #fff;
+    text-align: center;
+    border-radius: 6px;
+    padding: 10px;
+    position: absolute;
+    z-index: 1;
+    bottom: 125%;
+    left: 50%;
+    margin-left: -100px;
+    opacity: 0;
+    transition: opacity 0.3s;
+    font-size: 0.8rem;
+    font-weight: normal;
+}
+
+.tooltip:hover .tooltiptext {
+    visibility: visible;
+    opacity: 1;
 }
