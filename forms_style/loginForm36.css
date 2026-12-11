@@ -68,7 +68,7 @@ body {
 }
 
 .form-outer form .page .field {
-    width: var(--containerWidth);
+    width: 100%;
     height: 45px;
     margin-block: 45px;
     display: flex;
@@ -206,5 +206,70 @@ form .page .btns button.next {
 @keyframes animate {
     to {
         transform: scaleX(1);
+    }
+}
+
+.progress-bar .step:last-child .bullet::before,
+.progress-bar .step:last-child .bullet::after {
+    display: none;
+}
+
+.progress-bar .step p.active {
+    color: var(--primary);
+    transition: 0.2s linear;
+}
+
+.progress-bar .step .check {
+    position: absolute;
+    left: 50%;
+    top: 70%;
+    font-size: 15px;
+    transform: translate(-50%, -50%);
+    display: none;
+}
+
+.progress-bar .step .check.active {
+    display: block;
+    color: #fff;
+}
+
+@media (width <= 660px) {
+    :root {
+        --containerWidth: 400px;
+    }
+    .progress-bar .step p {
+        display: none;
+    }
+    .progress-bar .step:last-child .bullet::before,
+    .progress-bar .step:last-child .bullet::after {
+        display: none;
+    }
+    .progress-bar .step .bullet {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    .progress-bar .step .check {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        font-size: 15px;
+        transform: translate(-50%, -50%);
+        display: none;
+    }
+    .step {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+}
+
+@media (width <= 490px) {
+    :root {
+        --containerWidth: 100%;
+    }
+    .container {
+        box-sizing: border-box;
+        border-radius: 0;
     }
 }
