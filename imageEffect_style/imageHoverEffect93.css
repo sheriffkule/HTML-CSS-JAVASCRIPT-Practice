@@ -1,0 +1,33 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    align-items: center;
+    background-color: #19172e;
+    color: #fff;
+    min-height: 100dvh;
+    justify-content: center;
+}
+
+h2 {
+    text-align: center;
+    margin-top: 20px;
+}
+
+h1 {
+    top: 0;
+    text-align: center;
+    padding: 2%;
+    font-size: 1.25rem;
+}
+
+img {
+    display: block;
+    margin-left: auto;
+    margin-right: auto;
+    border-radius: 3%;
+}
