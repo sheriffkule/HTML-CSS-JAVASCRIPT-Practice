@@ -1,0 +1,33 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,100..900&display=swap');
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    outline: transparent;
+    font-family: 'Inter', sans-serif;
+}
+
+:root {
+    --primary: #330867;
+    --secondary: #240649;
+    --errorColor: red;
+    --stepNumber: 6;
+    --containerWidth: 500px;
+    --bgColor: #731ddb;
+    --inputBorderColor: lightgray;
+}
+
+body {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100dvh;
+    overflow-x: hidden;
+    background-image: linear-gradient(to top, #30cfd0, #330867);
+}
+
+::selection {
+    color: #fff;
+    background: var(--primary);
+}

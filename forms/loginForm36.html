@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Multi-Step Registration Form</title>
+    <link rel="stylesheet" href="/forms_style/loginForm36.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/all.min.css" />
+  </head>
+  <body>
+    <div class="container">
+      <header>
+        Multi-Step<br />
+        Registration Form
+      </header>
+      <div class="progress-bar">
+        <div class="step">
+          <p>Name</p>
+          <div class="bullet">
+            <span>1</span>
+          </div>
+          <i class="check fas fa-check"></i>
+        </div>
+        <div class="step">
+          <p>Contact</p>
+          <div class="bullet">
+            <span>2</span>
+          </div>
+          <i class="check fas fa-check"></i>
+        </div>
+        <div class="step">
+          <p>Birth</p>
+          <div class="bullet">
+            <span>3</span>
+          </div>
+          <i class="check fas fa-check"></i>
+        </div>
+        <div class="step">
+          <p>Address</p>
+          <div class="bullet">
+            <span>4</span>
+          </div>
+          <i class="check fas fa-check"></i>
+        </div>
+        <div class="step">
+          <p>Social</p>
+          <div class="bullet">
+            <span>5</span>
+          </div>
+          <i class="check fas fa-check"></i>
+        </div>
+        <div class="step">
+          <p>Account</p>
+          <div class="bullet">
+            <span>6</span>
+          </div>
+          <i class="check fas fa-check"></i>
+        </div>
+      </div>
+
+      <div class="form-outer">
+        <form action="#">
+          <div class="page slide-page">
+            <div class="title">Name:</div>
+            <div class="field">
+              <div class="label">First Name</div>
+              <input type="text" required />
+            </div>
+            <div class="field">
+              <div class="label">Last Name</div>
+              <input type="text" required />
+            </div>
+            <div class="field">
+              <button class="firstNext next">Next</button>
+            </div>
+          </div>
+
+          <div class="page">
+            <div class="title">Contact:</div>
+            <div class="field">
+              <div class="label">Email Address</div>
+              <input type="text" required />
+            </div>
+            <div class="field">
+              <div class="label">Phone Number</div>
+              <input type="number" required />
+            </div>
+            <div class="field btns">
+              <button class="prev-1 prev">Previous</button>
+              <button class="next-1 next">Next</button>
+            </div>
+          </div>
+          <div class="page">
+            <div class="title">Birth:</div>
+            <div class="field">
+              <div class="label">Birthdate</div>
+              <input type="date" required />
+            </div>
+            <div class="field">
+              <select required>
+                <option value="male">Male</option>
+                <option value="female">Female</option>
+                <option value="other">Other</option>
+              </select>
+            </div>
+            <div class="field btns">
+              <button class="prev-2 prev">Previous</button>
+              <button class="next-2 next">Next</button>
+            </div>
+          </div>
+          <div class="page">
+            <div class="title">Address:</div>
+            <div class="field">
+              <div class="label">Complete Address</div>
+              <input type="text" required />
+            </div>
+            <div class="field">
+              <div class="label">Zip Code</div>
+              <input type="number" required />
+            </div>
+            <div class="field btns">
+              <button class="prev-3 prev">Previous</button>
+              <button class="next-3 next">Next</button>
+            </div>
+          </div>
+
+          <div class="page">
+            <div class="title">Social Media:</div>
+            <div class="field">
+              <div class="label">Facebook Link</div>
+              <input type="text" required />
+            </div>
+            <div class="field">
+              <div class="label">LinkedIn Link</div>
+              <input type="text" required />
+            </div>
+            <div class="field btns">
+              <button class="prev-4 prev">Previous</button>
+              <button class="next-4 next">Next</button>
+            </div>
+          </div>
+
+          <div class="page">
+            <div class="title">Login Details:</div>
+            <div class="field">
+              <div class="label">Username</div>
+              <input type="text" required />
+            </div>
+            <div class="field">
+              <div class="label">Password</div>
+              <input type="password" required />
+            </div>
+            <div class="field btns">
+              <button class="prev-5 prev">Previous</button>
+              <button class="next-5 next">Next</button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </body>
+</html>
