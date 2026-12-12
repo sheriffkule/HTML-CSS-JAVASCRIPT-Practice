@@ -1,12 +1,96 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Acronym Expander Tool</title>
-    <link rel="stylesheet" href="/widgets_style/acronymExpander.css">
-</head>
-<body>
-    
-</body>
+    <link rel="stylesheet" href="/widgets_style/acronymExpander.css" />
+  </head>
+  <body>
+    <div class="container">
+      <header>
+        <h1>Acronym Expander Tool</h1>
+        <p class="subtitle">
+          Quickly expand acronyms and abbreviations in your text. Perfect for understanding technical
+          documents, business communications, and more.
+        </p>
+      </header>
+
+      <div class="tabs">
+        <div class="tab active" data-tab="expand">Expand Acronyms</div>
+        <div class="tab" data-tab="history">History</div>
+        <div class="tab" data-tab="custom">Custom Definitions</div>
+      </div>
+
+      <section class="tab-content active" id="expand-tab">
+        <article class="card input-section">
+          <fieldset class="input-group">
+            <input type="text" id="acronym-input" placeholder="Enter and acronym (e.g., API, CEO, HTML)" />
+            <button id="expand-btn"><span class="icon">🔍</span> Expand</button>
+          </fieldset>
+
+          <fieldset class="input-group">
+            <textarea id="text-input" placeholder="Or paste text containing acronyms here..."></textarea>
+          </fieldset>
+
+          <fieldset class="actions">
+            <button id="expand-text-btn" class="btn-success"><span class="icon">📝</span> Expand Text</button>
+            <button class="btn-secondary" id="clear-btn"><span class="icon">🗑️</span> Clear</button>
+            <button class="btn-secondary tooltip" id="speak-btn">
+              <span class="icon">🔊</span> Speak Results
+              <span class="tooltiptext">Listen to the expanded acronyms using text-to-speech</span>
+            </button>
+            <button class="btn-secondary"><span class="icon">📋</span> Copy Results</button>
+          </fieldset>
+        </article>
+
+        <article class="loading" id="loading">
+          <div class="spinner"></div>
+          <p>Expanding acronyms...</p>
+        </article>
+
+        <article class="card results-section" id="result-section">
+          <h2>Expanded Acronyms</h2>
+          <div id="results-container"></div>
+        </article>
+      </section>
+
+      <section class="tab-content" id="history-tab">
+        <article class="card history-section" id="history-section">
+          <h2>Expansion History</h2>
+          <div class="history-container"></div>
+        </article>
+      </section>
+
+      <section class="tab-content" id="custom-tab">
+        <article class="card">
+          <h2>Custom Acronym Definitions</h2>
+          <p>Add your own acronym definitions that will be used in expansions.</p>
+
+          <fieldset class="input-group" style="margin-top: 20px">
+            <input type="text" id="custom-acronym" placeholder="Acronym (e.g., TPS)" />
+            <input
+              type="text"
+              id="custom-expansion"
+              placeholder="Expansion (e.g., Test procedure Specification)" />
+            <button class="btn-success" id="add-custom-btn"><span class="icon">➕</span> Add</button>
+          </fieldset>
+
+          <div id="custom-list" style="margin-top: 20px"></div>
+        </article>
+      </section>
+    </div>
+
+    <div class="notification" id="notification">
+      <span class="icon" id="notification-icon">✅</span>
+      <span id="notification-text">Operation completed successfully!</span>
+    </div>
+
+    <footer class="footer__copy">
+      © <time datetime="" id="year"></time> Made with <span>♥</span> by
+      <em><abbr title="Web Developer Frontend Master">SheriffKule</abbr></em> from XXIII century
+    </footer>
+
+    <script src="/widgets_script/acronymExpander.js"></script>
+  </body>
 </html>
