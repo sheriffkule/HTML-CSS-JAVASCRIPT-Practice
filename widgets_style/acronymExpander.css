@@ -56,3 +56,150 @@ h1 {
     margin: 0 auto;
     text-wrap: pretty;
 }
+
+fieldset {
+    border: none;
+}
+
+.card {
+    background: white;
+    border-radius: var(--border-radius);
+    box-shadow: var(--box-shadow),
+    inset var(--box-shadow);
+    padding: 30px;
+    margin-bottom: 30px;
+    transition: var(--transition);
+
+    &:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 15px 30px rgb(0 0 0 / 0.15),
+        inset var(--box-shadow);
+    }
+}
+
+.input-section {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.input-group {
+    display: flex;
+    gap: 15px;
+
+    input {
+        width: 500px;
+    }
+    textarea {
+        width: 100%;
+    }
+}
+
+@media (width <= 768px) {
+    .input-group {
+        flex-direction: column;
+    }
+}
+
+input, textarea, select, button {
+    padding: 14px 18px;
+    border: 2px solid #e1e5ee;
+    border-radius: var(--border-radius);
+    font-size: 1rem;
+    transition: var(--transition);
+}
+
+input:focus, textarea:focus, select:focus {
+    outline: transparent;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgb(67 97 238 / 0.2),
+    inset 0 0 0 3px rgb(67 97 238 / 0.2);
+}
+
+:is(input, textarea)::placeholder {
+    transition: var(--transition);
+    transform-origin: left;
+}
+
+:is(input, textarea):focus::placeholder {
+    transform: scaleX(0);
+}
+
+textarea {
+    min-height: 120px;
+    resize: vertical;
+}
+
+button {
+    background: var(--primary);
+    color: white;
+    border: none;
+    cursor: pointer;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: var(--transition);
+
+    &:hover {
+        background: var(--secondary);
+        transform: translateY(-2px);
+    }
+    &:active {
+        transform: translateY(0);
+    }
+}
+
+.btn-secondary {
+    background: var(--gray);
+
+    &:hover {
+        background: #5a6268;
+    }
+}
+
+.btn-success {
+    background: var(--success);
+
+    &:hover {
+        background: #3aa8d0;
+    }
+}
+
+.btn-danger {
+    background: var(--danger);
+
+    &:hover {
+        background: #d32f2f;
+    }
+}
+
+.results-section {
+    display: none;
+}
+
+.results-section.active {
+    display: block;
+}
+
+.result-item {
+    padding: 20px;
+    border-left: 4px solid var(--primary);
+    background: #f8f9ff;
+    margin-bottom: 15px;
+    border-radius: 0 var(--border-radius) var(--border-radius) 0;
+    animation: fadeIn 0.5s ease;
+}
+
+.acronym {
+    font-weight: 700;
+    font-size: 1.25rem;
+    color: var(--primary);
+    margin-bottom: 8px;
+}
+
+.expansion {
+    font-size: 1.125rem;
+    color: var(--dark);
+}
