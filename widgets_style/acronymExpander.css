@@ -203,3 +203,26 @@ button {
     font-size: 1.125rem;
     color: var(--dark);
 }
+
+.confidence {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    margin-top: 10px;
+}
+
+.confidence.high {
+    background: rgb(76 201 240 / 0.2);
+    color: #0d6efd;
+}
+
+.confidence.medium {
+    background: rgb(252 163 17 / 0.2);
+    color: #fd7e14;
+}
+
+.confidence.low {
+    background: rgb(230 57 70 / 0.2);
+    color: #dc3545;
+}
