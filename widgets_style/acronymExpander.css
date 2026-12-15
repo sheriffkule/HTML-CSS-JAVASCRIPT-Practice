@@ -226,3 +226,65 @@ button {
     background: rgb(230 57 70 / 0.2);
     color: #dc3545;
 }
+
+.actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 20px;
+    flex-wrap: wrap;
+}
+
+/* .history-section {
+    display: none;
+} */
+
+.history-section.active {
+    display: block;
+}
+
+.history-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px;
+    border-bottom: 1px solid var(--gray);
+
+    &:hover {
+        background: #f8f8f8;
+    }
+    &:last-child {
+        border-bottom: none;
+    }
+}
+
+.history-acronym {
+    font-weight: 600;
+}
+
+.history-expansion {
+    color: var(--gray);
+    flex-grow: 1;
+    margin: 0 15px;
+}
+
+.history-actions {
+    display: flex;
+    gap: 10px;
+}
+
+.history-actions button {
+    padding: 8px 12px;
+    font-size: 0.9rem;
+}
+
+.empty-state {
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--gray);
+
+    i {
+        font-size: 3rem;
+        margin-bottom: 15px;
+        opacity: 0.5;
+    }
+}

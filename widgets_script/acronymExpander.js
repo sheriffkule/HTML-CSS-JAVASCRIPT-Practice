@@ -659,3 +659,62 @@ function expandSingleAcronym() {
     }
   }, 800);
 }
+
+// Expand acronyms in text
+function expandTextAcronyms() {
+  const text = textInput.value.trim();
+
+  if (!text) {
+    showNotification('Please enter text containing acronyms', 'error');
+    return;
+  }
+
+  // Show loading
+  loading.classList.add('active');
+
+  // Simulate processing delay
+  setTimeout(() => {
+    // Find acronyms in text (words in all caps with 2+ letters)
+    const acronymRegex = /\b[A-Z]{2,}\b/g;
+    const matches = text.match(acronymRegex) || [];
+
+    // Remove duplicates
+    const uniqueAcronyms = [...new Set(matches)];
+
+    // Expand each acronym
+    const result = uniqueAcronyms.map((acronym) => {
+      const expansion = expandAcronym(acronym);
+      return {
+        acronym,
+        expansion: expansion || 'Not found in database',
+        confidence: expansion ? calculateConfidence(acronym, expansion) : 'low',
+      };
+    });
+
+    // Filter out acronyms that weren't found if there are many results
+    const filteredResults = results.length > 10 ? result.filter((r) => r.confidence !== 'low') : results;
+
+    if (filteredResults.length > 0) {
+      // Add to history
+      filteredResults.forEach((result) => {
+        if (result.confidence !== 'low') {
+          addToHistory(result.acronym, result.expansion);
+        }
+      });
+
+      // Display results
+      displayResults(filteredResults);
+
+      // Show notification
+      showNotification(
+        `Found and expanded ${filteredResults.length} acronym${filteredResults.length !== 1 ? 's' : ''}`,
+      );
+    } else {
+      displayResults([]);
+      showNotification('No known acronyms found in the text', 'error');
+    }
+
+    // Hide loading
+    loading.classList.remove('active');
+  }, 1000);
+}
