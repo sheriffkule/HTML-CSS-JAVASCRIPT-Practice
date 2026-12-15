@@ -569,6 +569,7 @@ const clearBtn = document.getElementById('clear-btn');
 const speakBtn = document.getElementById('speak-btn');
 const copyBtn = document.getElementById('copy-btn');
 const resultsSection = document.getElementById('results-section');
+const resultsContainer = document.getElementById('results-container');
 const historyContainer = document.getElementById('history-container');
 const historySection = document.getElementById('history-section');
 const loading = document.getElementById('loading');
@@ -717,4 +718,103 @@ function expandTextAcronyms() {
     // Hide loading
     loading.classList.remove('active');
   }, 1000);
+}
+
+// Expand a single acronym using database and custom definitions
+function expandAcronym(acronym) {
+  // Check custom acronyms first
+  if (customAcronyms[acronym]) {
+    return customAcronyms[acronym];
+  }
+
+  // Check main database
+  if (acronymDatabase[acronym]) {
+    return acronymDatabase[acronym];
+  }
+
+  return null;
+}
+
+// Calculate confidence level for an expansion
+function calculateConfidence(acronym, expansion) {
+  // Simple confidence calculation based on acronym length and expansion match
+  if (expansion === 'Not found in database') return 'low';
+
+  const acronymLength = acronym.length;
+  const expansionWordCount = expansion.split(' ').length;
+
+  // If acronym length matches the number of words in expansion, high confidence
+  if (acronymLength === expansionWordCount) return 'high';
+
+  // If close but not exact, medium confidence
+  if (Math.abs(acronymLength - expansionWordCount) <= 1) return 'medium';
+
+  // Otherwise low confidence
+  return 'low';
+}
+
+// Display results in the UI
+function displayResults(results) {
+  resultsContainer.innerHTML = '';
+
+  if (results.length === 0) {
+    resultsContainer.innerHTML = `
+      <div class="empty-state">
+        <div class="icon">🔍</div>
+        <h3>No acronyms found</h3>
+        <p>Try entering different text or check the acronym database.</p>
+      </div>
+    `;
+  } else {
+    results.forEach((result) => {
+      const resultElement = document.createElement('div');
+      resultElement.className = 'result-item';
+      resultElement.innerHTML = `
+        <div class="acronym">${result.acronym}</div>
+        <div class="expansion">${result.expansion}</div>
+        <div class="confidence ${result.confidence}">
+          ${
+            result.confidence === 'high'
+              ? '✅ High Confidence'
+              : result.confidence === 'medium'
+                ? '⚠️ Medium Confidence'
+                : '❓ Low Confidence'
+          }
+        </div>
+      `;
+      resultsContainer.appendChild(resultElement);
+    });
+  }
+
+  resultsSection.classList.add('active');
+  resultsSection.scrollIntoView({ behavior: 'smooth' });
+}
+
+// Add an expansion to history
+function addToHistory(acronym, expansion) {
+  // Check if already in history
+  const existingIndex = expansionHistory.findIndex(
+    (item) => item.acronym === acronym && item.expansion === expansion,
+  );
+
+  // If exists, remove it (we'll add it again at the top)
+  if (existingIndex !== -1) {
+    expansionHistory.splice(existingIndex, 1);
+  }
+
+  // Add to beginning of history
+  expansionHistory.unshift({ acronym, expansion, timestamp: new Date().toISOString() });
+
+  // Keep only last 50 items
+  if (expansionHistory.length > 50) {
+    expansionHistory = expansionHistory.slice(0, 50);
+  }
+
+  // Save to localStorage
+  localStorage.setItem('expansionHistory', JSON.stringify(expansionHistory));
+
+  // Update history display if on history tab
+  if (document.getElementById('history-tab').classList.contains('active')) {
+    renderHistory();
+  }
 }
