@@ -818,3 +818,69 @@ function addToHistory(acronym, expansion) {
     renderHistory();
   }
 }
+
+// Render history in the UI
+function renderHistory() {
+  historyContainer.innerHTML = '';
+
+  if (expansionHistory.length === 0) {
+    historyContainer.innerHTML = `
+      <div class="empty-state">
+        <div class="icon">🕒</div>
+        <h3>No history yet</h3>
+        <p>Your acronym expansions will appear here.</p>
+      </div>
+    `;
+  } else {
+    expansionHistory.forEach((item, index) => {
+      const historyElement = document.createElement('div');
+      historyElement.className = 'history-item';
+      historyElement.innerHTML = `
+        <div class="history-acronym">${item.acronym}</div>
+        <div class="history-expansion">${item.expansion}</div>
+        <div class="history-actions">
+          <button class="btn-secondary use-again-btn" title="Use again" data-index="${index}">
+            <span class="icon">↩️</span>
+          </button>
+          <button class="btn-danger remove-history-btn" title="Remove from history" data-index="${index}">
+            <span class="icon">🗑️</span>
+          </button>
+        </div>
+      `;
+      historyContainer.appendChild(historyElement);
+    });
+
+    // Add event listeners to history buttons
+    document.querySelectorAll('.use-again-btn').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        const index = e.target.closest('.use-again-btn').getAttribute('data-index');
+        useHistoryItem(index);
+      });
+    });
+
+    document.querySelectorAll('.remove-history-btn').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        const index = e.target.closest('.remove-history-btn').getAttribute('data-index');
+        removeHistoryItem(index);
+      });
+    });
+  }
+
+  historySection.classList.add('active');
+}
+
+// Use a history item again
+function useHistoryItem(index) {
+  const item = expansionHistory[index];
+  acronymInput.value = item.acronym;
+  expandSingleAcronym();
+  switchTab('expand')
+}
+
+// Remove a history item
+function removeHistoryItem(index) {
+  expansionHistory.splice(index, 1);
+  localStorage.setItem('expansionHistory', JSON.stringify(expansionHistory));
+  renderHistory();
+  showNotification('Removed from history!')
+}
