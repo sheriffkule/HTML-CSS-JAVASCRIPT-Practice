@@ -874,7 +874,7 @@ function useHistoryItem(index) {
   const item = expansionHistory[index];
   acronymInput.value = item.acronym;
   expandSingleAcronym();
-  switchTab('expand')
+  switchTab('expand');
 }
 
 // Remove a history item
@@ -882,5 +882,96 @@ function removeHistoryItem(index) {
   expansionHistory.splice(index, 1);
   localStorage.setItem('expansionHistory', JSON.stringify(expansionHistory));
   renderHistory();
-  showNotification('Removed from history!')
+  showNotification('Removed from history!');
+}
+
+// Add a custom acronym definition
+function addCustomAcronym() {
+  const acronym = customAcronymInput.value.trim().toUpperCase();
+  const expansion = customAcronymInput.value.trim();
+
+  if (!acronym || !expansion) {
+    showNotification('Please enter both acronym and expansion', 'error');
+    return;
+  }
+
+  // Add to custom acronyms
+  customAcronyms[acronym] = expansion;
+
+  // Save to localStorage
+  localStorage.setItem('customAcronyms', JSON, stringify(customAcronyms));
+
+  // Clear inputs
+  customAcronymInput.value = '';
+  customExpansionInput.value = '';
+
+  // Update UI
+  renderCustomAcronyms();
+
+  // Show notification
+  showNotification(`Added custom definition for "${acronym}"`);
+}
+
+// Render custom acronyms in the UI
+function renderCustomAcronyms() {
+  customList.innerHTML = '';
+
+  if (Object.keys(customAcronyms).length === 0) {
+    customList.innerHTML = `
+      <div class="empty-state">
+        <div class="icon">📝</div>
+        <h3>No custom definitions</h3>
+        <p>Add your own acronym definitions to use in expansions.</p>
+      </div>
+    `;
+  } else {
+    Object.keys(customAcronyms).forEach((acronym) => {
+      const customElement = document.createElement('div');
+      customElement.className = 'history-item';
+      customElement.innerHTML = html`
+        <div class="custom-acronym">${acronym}</div>
+        <div class="custom-expansion">${customAcronyms[acronym]}</div>
+        <div class="history-actions">
+          <button class="btn-danger remove-custom-btn" data-acronym="${acronym}">
+            <span class="icon">🗑️</span> Remove
+          </button>
+        </div>
+      `;
+      customList.appendChild(customElement);
+    });
+
+    // Add event listeners to remove buttons
+    document.querySelectorAll('.remove-custom-btn').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        const acronym = e.target.closest('.remove-custom-btn').getAttribute('data-acronym');
+        removeCustomAcronym(acronym);
+      });
+    });
+  }
+}
+
+// Remove a custom acronym
+function removeCustomAcronym(acronym) {
+  delete customAcronyms[acronym];
+  localStorage.setItem('customAcronyms', JSON.stringify(customAcronyms));
+  renderCustomAcronyms();
+  showNotification(`Removed custom definition for "${acronym}"`);
+}
+
+// Clear inputs
+function clearInputs() {
+  acronymInput.value = '';
+  textInput.value = '';
+  resultsSection.classList.remove('active');
+  showNotification('Inputs cleared.');
+}
+
+// Speak results using text-to-speech
+function speakResults() {
+  const results = document.querySelectorAll('.result-item');
+
+  if (results.length === 0) {
+    showNotification('No results to speak', 'error');
+    return;
+  }
 }
