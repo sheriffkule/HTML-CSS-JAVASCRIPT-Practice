@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Vote Tally App</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.6.3/dist/chart.umd.min.js"></script>
+    <link rel="stylesheet" href="/widgets_style/voteTally.css" />
+  </head>
+  <body>
+    <div class="container">
+      <h1>Vote Tally App</h1>
+      <div id="input-section">
+        <h2>Enter Participant Names</h2>
+        <div class="form-group">
+          <input type="text" id="participant-name" placeholder="Enter name of the participant" />
+        </div>
+        <button class="btn" onclick="addParticipant()">Add Participant</button>
+      </div>
+      <div id="voting-section" hidden>
+        <h2>Tally Votes</h2>
+        <div class="vote-section" id="vote-section"></div>
+        <h2>Vote Bar Graph</h2>
+        <div id="chart-container">
+          <canvas id="vote-chart"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <script src="/widgets_script/voteTally.js"></script>
+  </body>
+</html>

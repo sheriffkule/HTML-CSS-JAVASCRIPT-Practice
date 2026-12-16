@@ -1,0 +1,122 @@
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    background: linear-gradient(135deg, #f3f4f6, #b0bccc);
+    background-attachment: fixed;
+    color: #333;
+}
+
+.container {
+    width: 700px;
+    margin: 50px auto;
+    background: rgba(192, 192, 192, 0.5);
+    box-shadow: 0 4px 10px rgb(0 0 0 / 0.15);
+    border-radius: 8px;
+    padding: 20px;
+    animation: fadeIn 0.5s linear forwards;
+}
+
+h1 {
+    text-align: center;
+    color: #2d3748;
+}
+
+.form-group {
+    margin-block: 15px;
+}
+
+input[type="text"] {
+    width: calc(100% - 40px);
+    padding: 10px;
+    border: 1px solid #c0d3e7;
+    border-radius: 4px;
+    font-size: 1rem;
+    transition: all 0.3s;
+
+    &:focus {
+        outline: none;
+        border-color: silver;
+        box-shadow: 0 0 0 3px rgb(67 87 238 / 0.2);
+    }
+}
+
+.btn, button {
+    background: #2b6cb0;
+    color: #fff;
+    border: none;
+    padding: 10px 24px;
+    cursor: pointer;
+    font-size: 1rem;
+    border-radius: 4px;
+    transition: all 0.3s;
+
+    &:hover {
+        filter: saturate(1.3);
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgb(0 0 0 / 0.15);
+    }
+    &:active {
+        transform: translateY(0);
+    }
+}
+
+.vote-section {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+.participant {
+    background: #edf2f7;
+    border: 1px solid #c0d3e7;
+    padding: 10px;
+    border-radius: 4px;
+    flex: 1 1 calc(50% - 10px);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    &:last-of-type {
+        animation: fadeIn 0.5s linear forwards;
+    }
+    span {
+        font-size: 18px;
+        font-weight: bold;
+    }
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(100%) scaleY(0);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scaleY(1);
+    }
+}
+
+.participant > .vote-buttons {
+    display: flex;
+    gap: 20px;
+
+    span {
+        font-size: 2rem;
+    }
+}
+
+.participant .vote-buttons button:last-child {
+    background-color: #e30000;
+}
+
+#chart-container {
+    margin-top: 30px;
+    padding: 20px;
+    border: 4px solid #c0d3e7;
+    background: #e7eaec;
+    border-radius: 6px;
+    animation: fadeIn 0.5s linear forwards;
+}
