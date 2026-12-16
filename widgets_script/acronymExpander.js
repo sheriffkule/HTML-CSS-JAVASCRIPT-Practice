@@ -554,11 +554,50 @@ const acronymDatabase = {
   AML: 'Anti-Money Laundering',
 };
 
+function loadStoredArray(key) {
+  try {
+    const value = JSON.parse(localStorage.getItem(key));
+    return Array.isArray(value) ? value : [];
+  } catch {
+    return [];
+  }
+}
+
+function loadStoredObject(key) {
+  try {
+    const value = JSON.parse(localStorage.getItem(key));
+    return value && typeof value === 'object' && !Array.isArray(value) ? value : {};
+  } catch {
+    return {};
+  }
+}
+
+function saveStoredValue(key, value) {
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+  } catch (error) {
+    console.error(`Failed to save ${key}:`, error);
+  }
+}
+
+function escapeHtml(value) {
+  return String(value)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#039;');
+}
+
+function escapeRegExp(value) {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
 // Custom acronyms storage
-let customAcronyms = JSON.parse(localStorage.getItem('customAcronyms')) || {};
+let customAcronyms = loadStoredObject('customAcronyms');
 
 // History storage
-let expansionHistory = JSON.parse(localStorage.getItem('expansionHistory')) || [];
+let expansionHistory = loadStoredArray('expansionHistory');
 
 // DOM Elements
 const acronymInput = document.getElementById('acronym-input');
@@ -585,6 +624,9 @@ const customList = document.getElementById('custom-list');
 
 // Initialize the app
 function init() {
+  const year = document.getElementById('year');
+  if (year) year.textContent = new Date().getFullYear();
+
   // Load History
   renderHistory();
 
@@ -607,7 +649,7 @@ function setupEventListeners() {
   tabs.forEach((tab) => {
     tab.addEventListener('click', () => {
       const tabId = tab.getAttribute('data-tab');
-      switchTab(tabId);
+      switchTabs(tabId);
     });
   });
 
@@ -615,8 +657,11 @@ function setupEventListeners() {
   addCustomBtn.addEventListener('click', addCustomAcronym);
 
   // Enter key support
-  acronymInput.addEventListener('keypress', (e) => {
-    if (e.key === 'Enter') expandSingleAcronym();
+  acronymInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      expandSingleAcronym();
+    }
   });
 
   customAcronymInput.addEventListener('keypress', (e) => {
@@ -643,6 +688,7 @@ function expandSingleAcronym() {
   // Simulate API call delay
   setTimeout(() => {
     const expansion = expandAcronym(acronym);
+    loading.classList.remove('active');
 
     if (expansion) {
       // Add to history
@@ -656,7 +702,7 @@ function expandSingleAcronym() {
     } else {
       // Display not found
       displayResults([{ acronym, expansion: 'Not found in database', confidence: 'low' }]);
-      showNotification(`Acronym '${acronym} not found', 'error`);
+      showNotification(`Acronym '${acronym}' not found`, 'error');
     }
   }, 800);
 }
@@ -675,9 +721,13 @@ function expandTextAcronyms() {
 
   // Simulate processing delay
   setTimeout(() => {
-    // Find acronyms in text (words in all caps with 2+ letters)
-    const acronymRegex = /\b[A-Z]{2,}\b/g;
-    const matches = text.match(acronymRegex) || [];
+    // Match known acronyms in their stored casing, plus unknown uppercase tokens.
+    const knownAcronyms = [...new Set([...Object.keys(acronymDatabase), ...Object.keys(customAcronyms)])]
+      .sort((a, b) => b.length - a.length)
+      .map(escapeRegExp);
+    const acronymPattern = [...knownAcronyms, '[A-Z][A-Z0-9]+'].join('|');
+    const acronymRegex = new RegExp(`(^|[^A-Za-z0-9])(${acronymPattern})(?=$|[^A-Za-z0-9])`, 'g');
+    const matches = [...text.matchAll(acronymRegex)].map((match) => match[2]);
 
     // Remove duplicates
     const uniqueAcronyms = [...new Set(matches)];
@@ -693,7 +743,7 @@ function expandTextAcronyms() {
     });
 
     // Filter out acronyms that weren't found if there are many results
-    const filteredResults = results.length > 10 ? result.filter((r) => r.confidence !== 'low') : results;
+    const filteredResults = result.length > 10 ? result.filter((r) => r.confidence !== 'low') : result;
 
     if (filteredResults.length > 0) {
       // Add to history
@@ -723,12 +773,12 @@ function expandTextAcronyms() {
 // Expand a single acronym using database and custom definitions
 function expandAcronym(acronym) {
   // Check custom acronyms first
-  if (customAcronyms[acronym]) {
+  if (Object.prototype.hasOwnProperty.call(customAcronyms, acronym)) {
     return customAcronyms[acronym];
   }
 
   // Check main database
-  if (acronymDatabase[acronym]) {
+  if (Object.prototype.hasOwnProperty.call(acronymDatabase, acronym)) {
     return acronymDatabase[acronym];
   }
 
@@ -770,8 +820,8 @@ function displayResults(results) {
       const resultElement = document.createElement('div');
       resultElement.className = 'result-item';
       resultElement.innerHTML = `
-        <div class="acronym">${result.acronym}</div>
-        <div class="expansion">${result.expansion}</div>
+        <div class="acronym">${escapeHtml(result.acronym)}</div>
+        <div class="expansion">${escapeHtml(result.expansion)}</div>
         <div class="confidence ${result.confidence}">
           ${
             result.confidence === 'high'
@@ -811,7 +861,7 @@ function addToHistory(acronym, expansion) {
   }
 
   // Save to localStorage
-  localStorage.setItem('expansionHistory', JSON.stringify(expansionHistory));
+  saveStoredValue('expansionHistory', expansionHistory);
 
   // Update history display if on history tab
   if (document.getElementById('history-tab').classList.contains('active')) {
@@ -836,13 +886,13 @@ function renderHistory() {
       const historyElement = document.createElement('div');
       historyElement.className = 'history-item';
       historyElement.innerHTML = `
-        <div class="history-acronym">${item.acronym}</div>
-        <div class="history-expansion">${item.expansion}</div>
+        <div class="history-acronym">${escapeHtml(item.acronym)}</div>
+        <div class="history-expansion">${escapeHtml(item.expansion)}</div>
         <div class="history-actions">
-          <button class="btn-secondary use-again-btn" title="Use again" data-index="${index}">
+          <button type="button" class="btn-secondary use-again-btn" title="Use again" data-index="${index}">
             <span class="icon">↩️</span>
           </button>
-          <button class="btn-danger remove-history-btn" title="Remove from history" data-index="${index}">
+          <button type="button" class="btn-danger remove-history-btn" title="Remove from history" data-index="${index}">
             <span class="icon">🗑️</span>
           </button>
         </div>
@@ -872,15 +922,16 @@ function renderHistory() {
 // Use a history item again
 function useHistoryItem(index) {
   const item = expansionHistory[index];
+  if (!item) return;
   acronymInput.value = item.acronym;
   expandSingleAcronym();
-  switchTab('expand');
+  switchTabs('expand');
 }
 
 // Remove a history item
 function removeHistoryItem(index) {
   expansionHistory.splice(index, 1);
-  localStorage.setItem('expansionHistory', JSON.stringify(expansionHistory));
+  saveStoredValue('expansionHistory', expansionHistory);
   renderHistory();
   showNotification('Removed from history!');
 }
@@ -888,7 +939,7 @@ function removeHistoryItem(index) {
 // Add a custom acronym definition
 function addCustomAcronym() {
   const acronym = customAcronymInput.value.trim().toUpperCase();
-  const expansion = customAcronymInput.value.trim();
+  const expansion = customExpansionInput.value.trim();
 
   if (!acronym || !expansion) {
     showNotification('Please enter both acronym and expansion', 'error');
@@ -896,10 +947,14 @@ function addCustomAcronym() {
   }
 
   // Add to custom acronyms
+  if (acronym === '__PROTO__' || acronym === 'PROTOTYPE' || acronym === 'CONSTRUCTOR') {
+    showNotification('That acronym cannot be used as a custom definition', 'error');
+    return;
+  }
   customAcronyms[acronym] = expansion;
 
   // Save to localStorage
-  localStorage.setItem('customAcronyms', JSON, stringify(customAcronyms));
+  saveStoredValue('customAcronyms', customAcronyms);
 
   // Clear inputs
   customAcronymInput.value = '';
@@ -928,11 +983,11 @@ function renderCustomAcronyms() {
     Object.keys(customAcronyms).forEach((acronym) => {
       const customElement = document.createElement('div');
       customElement.className = 'history-item';
-      customElement.innerHTML = html`
-        <div class="custom-acronym">${acronym}</div>
-        <div class="custom-expansion">${customAcronyms[acronym]}</div>
+      customElement.innerHTML = `
+        <div class="custom-acronym">${escapeHtml(acronym)}</div>
+        <div class="custom-expansion">${escapeHtml(customAcronyms[acronym])}</div>
         <div class="history-actions">
-          <button class="btn-danger remove-custom-btn" data-acronym="${acronym}">
+          <button type="button" class="btn-danger remove-custom-btn" data-acronym="${escapeHtml(acronym)}">
             <span class="icon">🗑️</span> Remove
           </button>
         </div>
@@ -953,7 +1008,7 @@ function renderCustomAcronyms() {
 // Remove a custom acronym
 function removeCustomAcronym(acronym) {
   delete customAcronyms[acronym];
-  localStorage.setItem('customAcronyms', JSON.stringify(customAcronyms));
+  saveStoredValue('customAcronyms', customAcronyms);
   renderCustomAcronyms();
   showNotification(`Removed custom definition for "${acronym}"`);
 }
@@ -974,4 +1029,97 @@ function speakResults() {
     showNotification('No results to speak', 'error');
     return;
   }
+
+  let speechText = '';
+  results.forEach((result) => {
+    const acronym = result.querySelector('.acronym').textContent;
+    const expansion = result.querySelector('.expansion').textContent;
+    speechText += `${acronym} stands for ${expansion}. `;
+  });
+
+  if (!('speechSynthesis' in window) || typeof SpeechSynthesisUtterance === 'undefined') {
+    showNotification('Text-to-speech is not supported by this browser', 'error');
+    return;
+  }
+
+  const utterance = new SpeechSynthesisUtterance(speechText);
+  window.speechSynthesis.speak(utterance);
+  showNotification('Speaking results...');
 }
+
+// Copy results to clipboard
+function copyResults() {
+  const results = document.querySelectorAll('.result-item');
+
+  if (results.length === 0) {
+    showNotification('No results to copy', 'error');
+    return;
+  }
+
+  let copyText = '';
+  results.forEach((result) => {
+    const acronym = result.querySelector('.acronym').textContent;
+    const expansion = result.querySelector('.expansion').textContent;
+    copyText += `${acronym}: ${expansion}\n`;
+  });
+
+  if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+    navigator.clipboard
+      .writeText(copyText)
+      .then(() => {
+        showNotification('Results copied to clipboard!');
+      })
+      .catch((err) => {
+        showNotification('Failed to copy results', 'error');
+        console.error('Copy failed: ', err);
+      });
+  } else {
+    showNotification('Clipboard access is not supported by this browser', 'error');
+  }
+}
+
+// Switch between tabs
+function switchTabs(tabId) {
+  // Update active tab
+  tabs.forEach((tab) => {
+    if (tab.getAttribute('data-tab') === tabId) {
+      tab.classList.add('active');
+    } else {
+      tab.classList.remove('active');
+    }
+  });
+
+  tabContents.forEach((content) => {
+    content.classList.toggle('active', content.id === `${tabId}-tab`);
+  });
+
+  // Special handling for history tab
+  if (tabId === 'history') {
+    renderHistory();
+  } else if (tabId === 'custom') {
+    renderCustomAcronyms();
+  }
+}
+
+// Show notification
+function showNotification(message, type = 'success') {
+  notificationText.textContent = message;
+  notification.className = 'notification';
+  notification.classList.add(type);
+
+  // Set appropriate icon based on type
+  if (type === 'success') {
+    notificationIcon.textContent = '✅';
+  } else if (type === 'error') {
+    notificationIcon.textContent = '❌';
+  }
+
+  notification.classList.add('show');
+
+  setTimeout(() => {
+    notification.classList.remove('show');
+  }, 3000);
+}
+
+// Initialize the app when DOM is loaded
+document.addEventListener('DOMContentLoaded', init);

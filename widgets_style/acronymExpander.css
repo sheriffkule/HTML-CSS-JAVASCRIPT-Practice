@@ -37,6 +37,8 @@ header {
     text-align: center;
     margin-bottom: 40px;
     padding: 20px;
+    background: rgb(67 97 238 / 0.1);
+    border-radius: var(--border-radius);
 }
 
 h1 {
@@ -88,7 +90,7 @@ fieldset {
     gap: 15px;
 
     input {
-        width: 500px;
+        max-width: min(500px, 100%);
     }
     textarea {
         width: 100%;
@@ -129,7 +131,7 @@ input[type="text"], textarea {
     caret-animation: manual;
     caret-shape: block;
     caret-color: var(--primary);
-    animation: caret-animation infinite linear 1.2;
+    animation: caret-animation infinite linear 1.2s;
 }
 
 @keyframes caret-animation {
@@ -203,7 +205,7 @@ button {
     background: #f8f9ff;
     margin-bottom: 15px;
     border-radius: 0 var(--border-radius) var(--border-radius) 0;
-    animation: fadeIn 0.5s ease;
+    animation: fadeIn 0.5s ease-in;
 }
 
 .acronym {
@@ -246,11 +248,16 @@ button {
     gap: 10px;
     margin-top: 20px;
     flex-wrap: wrap;
+    
+    button {
+        flex: 1;
+        white-space: nowrap;
+    }
 }
 
-/* .history-section {
+.history-section {
     display: none;
-} */
+}
 
 .history-section.active {
     display: block;
@@ -325,12 +332,13 @@ button {
     }
 }
 
-/* .tab-content {
+.tab-content {
     display: none;
-} */
+}
 
 .tab-content.active {
     display: block;
+    animation: fadeIn 0.5s ease-in;
 }
 
 @keyframes fadeIn {
@@ -409,7 +417,7 @@ button {
 }
 
 .loading {
-    /* display: none; */
+    display: none;
     text-align: center;
     padding: 20px;
 }
