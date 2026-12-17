@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>GeoLocator - Get Location Coordinates</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/all.min.css" />
+    <link rel="stylesheet" href="/widgets_style/interactiveGeolocator.css" />
+  </head>
+  <body>
+    <div class="app-container">
+      <header class="app-header">
+        <h1><i class="fas fa-map-marker-alt"></i> GeoLocator App</h1>
+        <p>Interactive tool to get location coordinates and more.</p>
+      </header>
+
+      <main class="main-content">
+        <section class="map-container">
+          <article id="map"></article>
+          <fieldset class="map-controls">
+            <button class="control-btn" id="locate-me" title="Locate Me">
+              <i class="fas fa-location-arrow"></i>
+            </button>
+            <button class="control-btn" id="clear-markers" title="Clear Markers">
+              <i class="fas fa-trash"></i>
+            </button>
+            <button class="control-btn" id="export-data" title="Export Data">
+              <i class="fas fa-download"></i>
+            </button>
+          </fieldset>
+        </section>
+
+        <section class="sidebar">
+          <article class="coordinates-card">
+            <h3><i class="fas fa-crosshairs"></i> Current Coordinates</h3>
+            <div class="coordinate-display">
+              <fieldset class="coordinate-item">
+                <span>Latitude:</span>
+                <span id="latitude">0.0000</span>
+              </fieldset>
+              <fieldset class="coordinate-item">
+                <span>Longitude:</span>
+                <span id="longitude">0.0000</span>
+              </fieldset>
+              <fieldset class="coordinate-item">
+                <span>Accuracy:</span>
+                <span id="accuracy">0</span> meters
+              </fieldset>
+            </div>
+            <button class="action-btn" id="copy-coords"><i class="fas fa-copy"></i> Copy Coordinates</button>
+          </article>
+
+          <article class="search-card">
+            <h3><i class="fas fa-search"></i> Search Location</h3>
+            <fieldset class="search-box">
+              <input type="text" id="search-input" placeholder="Enter address or place..." />
+              <button id="search-btn"><i class="fas fa-search"></i></button>
+            </fieldset>
+          </article>
+
+          <article class="markers-card">
+            <h3><i class="fas fa-map-pin"></i> Saved Locations</h3>
+            <ul class="markers-list" id="markers-list">
+              <p class="empty-message">No locations saved yet.</p>
+            </ul>
+          </article>
+        </section>
+      </main>
+
+      <div class="toast" id="toast"></div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
+    <script src="/widgets_script/interactiveGeolocator.js"></script>
+  </body>
+</html>
