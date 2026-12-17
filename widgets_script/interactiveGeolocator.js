@@ -2,13 +2,14 @@
 const map = L.map('map').setView([0, 0], 2);
 
 L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-  attribution: '&copy: <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+  attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
 }).addTo(map);
 
 // Variables to store references to markers and other elements
 let currentMarker = null;
 let userLocationMarker = null;
 let savedMarkers = [];
+const savedLocationsStorageKey = 'interactiveGeolocatorSavedLocations';
 const markersList = document.getElementById('markers-list');
 const latitudeElement = document.getElementById('latitude');
 const longitudeElement = document.getElementById('longitude');
@@ -18,8 +19,7 @@ const toast = document.getElementById('toast');
 // Event listener for map clicks
 map.on('click', (e) => {
   const { lat, lng } = e.latlng;
-  placeMarker(lat, lng);
-  addToSavedLocations(let, lng, `Marker ${savedMarkers.length + 1}`);
+  placeMarker(lat, lng, `Marker ${savedMarkers.length + 1}`);
 });
 
 // Locate Me button functionality
@@ -44,9 +44,8 @@ document.getElementById('locate-me').addEventListener('click', () => {
           weight: 2,
           opacity: 1,
           fillOpacity: 0.7,
-        })
-          .addTo(map)
-          .bindPopup('Your current Location');
+        }).addTo(map);
+        addSaveButtonToMarker(userLocationMarker, 'Current Location');
 
         showToast('Location located successfully!');
       },
@@ -63,7 +62,7 @@ document.getElementById('locate-me').addEventListener('click', () => {
 
 // Clear markers button functionality
 document.getElementById('clear-markers').addEventListener('click', () => {
-  if (savedMarkers.length === 0 && !currentMarker) {
+  if (savedMarkers.length === 0 && !currentMarker && !userLocationMarker) {
     showToast('No markers to clear.', true);
     return;
   }
@@ -74,8 +73,14 @@ document.getElementById('clear-markers').addEventListener('click', () => {
     currentMarker = null;
   }
 
+  if (userLocationMarker) {
+    map.removeLayer(userLocationMarker);
+    userLocationMarker = null;
+  }
+
   savedMarkers.forEach((marker) => map.removeLayer(marker.marker));
   savedMarkers = [];
+  const locationsPersisted = persistSavedLocations();
 
   // Update the markers list
   updateMarkersList();
@@ -83,7 +88,9 @@ document.getElementById('clear-markers').addEventListener('click', () => {
   // Reset coordinates display
   updateCoordinates(0, 0, 0);
 
-  showToast('All markers have been cleared.');
+  if (locationsPersisted) {
+    showToast('All markers have been cleared.');
+  }
 });
 
 // Copy coordinates button functionality
@@ -97,13 +104,26 @@ document.getElementById('copy-coords').addEventListener('click', () => {
   }
 
   const coords = `${lat}, ${lng}`;
-  navigator.clipboard
-    .writeText(coords)
-    .then(() => showToast('Coordinates copied to clipboard!'))
-    .catch((err) => {
-      console.error('Failed to copy coordinates: ', err);
-      showToast('Failed to copy coordinates.', true);
-    });
+  if (navigator.clipboard && window.isSecureContext) {
+    navigator.clipboard
+      .writeText(coords)
+      .then(() => showToast('Coordinates copied to clipboard!'))
+      .catch((err) => {
+        console.error('Failed to copy coordinates: ', err);
+        showToast('Failed to copy coordinates.', true);
+      });
+    return;
+  }
+
+  const textArea = document.createElement('textarea');
+  textArea.value = coords;
+  textArea.style.position = 'fixed';
+  textArea.style.opacity = '0';
+  document.body.appendChild(textArea);
+  textArea.select();
+  const copied = document.execCommand('copy');
+  document.body.removeChild(textArea);
+  showToast(copied ? 'Coordinates copied to clipboard!' : 'Failed to copy coordinates.', !copied);
 });
 
 // Search functionality
@@ -121,31 +141,51 @@ document.getElementById('export-data').addEventListener('click', () => {
     return;
   }
 
-  let csvContent = 'data:text/csv;charset=utf-8,Name,Latitude,Longitude\n';
+  const csvEscape = (value) => {
+    const text = String(value);
+    return `"${text.replaceAll('"', '""')}"`;
+  };
+
+  let csvContent = 'Name,Latitude,Longitude\n';
   savedMarkers.forEach((marker) => {
-    csvContent += `${marker.name},${marker.lat},${marker.lng}\n`;
+    csvContent += `${csvEscape(marker.name)},${marker.lat},${marker.lng}\n`;
   });
 
-  const encodedUri = encodeURI(csvContent);
+  if (savedMarkers.length === 0 && currentMarker) {
+    const position = currentMarker.getLatLng();
+    csvContent += `${csvEscape('Current Location')},${position.lat},${position.lng}\n`;
+  }
+
+  const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8' });
+  const objectUrl = URL.createObjectURL(blob);
   const link = document.createElement('a');
-  link.setAttribute('href', encodedUri);
+  link.setAttribute('href', objectUrl);
   link.setAttribute('download', 'locations_data.csv');
   document.body.appendChild(link);
   link.click();
   document.body.removeChild(link);
+  setTimeout(() => URL.revokeObjectURL(objectUrl), 0);
 
   showToast('Data exported successfully!');
 });
 
 // Function to update coordinates display
 function updateCoordinates(lat, lng, accuracy = 0) {
-  latitudeElement.textContent = lat.toFixed(4);
-  longitudeElement.textContent = lng.toFixed(4);
-  accuracyElement.textContent = `${Math.round(accuracy)} meters`;
+  if (!Number.isFinite(Number(lat)) || !Number.isFinite(Number(lng))) {
+    return;
+  }
+
+  latitudeElement.textContent = Number(lat).toFixed(4);
+  longitudeElement.textContent = Number(lng).toFixed(4);
+  accuracyElement.textContent = `${Math.round(Number(accuracy) || 0)} meters`;
 }
 
 // Function to place a marker on the map
-function placeMarker(lat, lng) {
+function placeMarker(lat, lng, name = 'Marker') {
+  lat = Number(lat);
+  lng = Number(lng);
+  if (!Number.isFinite(lat) || !Number.isFinite(lng)) return;
+
   // Remove previous marker if exists
   if (currentMarker) {
     map.removeLayer(currentMarker);
@@ -155,9 +195,10 @@ function placeMarker(lat, lng) {
   currentMarker = L.marker([lat, lng], {
     draggable: true,
   })
-    .addTo(map)
-    .bindPopup(`<b>Coordinates:</b><br>Lat: ${lat.toFixed(4)}<br>Lng: ${lng.toFixed(4)}`)
-    .openPopup();
+    .addTo(map);
+  addSaveButtonToMarker(currentMarker, name);
+  currentMarker.openPopup();
+  updateCoordinates(lat, lng);
 
   // Update coordinates when marker is dragged
   currentMarker.on('dragend', (e) => {
@@ -166,8 +207,27 @@ function placeMarker(lat, lng) {
   });
 }
 
+function addSaveButtonToMarker(marker, name) {
+  marker.bindPopup(
+    `<b>${escapeHtml(name)}</b><br><button type="button" class="save-location-btn">Save location</button>`,
+  );
+  marker.on('popupopen', (event) => {
+    const saveButton = event.popup.getElement().querySelector('.save-location-btn');
+    saveButton.addEventListener('click', () => {
+      const { lat, lng } = marker.getLatLng();
+      addToSavedLocations(lat, lng, name);
+      marker.closePopup();
+    });
+  });
+}
+
 // Function to add location to saved locations
 function addToSavedLocations(lat, lng, name) {
+  lat = Number(lat);
+  lng = Number(lng);
+  if (!Number.isFinite(lat) || !Number.isFinite(lng)) return;
+  name = String(name);
+
   // Check if this location already exists
   const exists = savedMarkers.some((marker) => marker.lat === lat && marker.lng === lng);
 
@@ -176,7 +236,15 @@ function addToSavedLocations(lat, lng, name) {
     return;
   }
 
-  // Create a new marker with a different style
+  createSavedLocation(lat, lng, name);
+  const locationsPersisted = persistSavedLocations();
+  updateMarkersList();
+  if (locationsPersisted) {
+    showToast(`Location ${name} saved successfully!`);
+  }
+}
+
+function createSavedLocation(lat, lng, name) {
   const marker = L.marker([lat, lng], {
     icon: L.divIcon({
       className: 'saved-marker',
@@ -186,7 +254,7 @@ function addToSavedLocations(lat, lng, name) {
     }),
   })
     .addTo(map)
-    .bindPopup(`<b>${name}</b><br>Lat: ${lat.toFixed(4)}<br>Lng: ${lng.toFixed(4)}`);
+    .bindPopup(`<b>${escapeHtml(name)}</b><br>Lat: ${lat.toFixed(4)}<br>Lng: ${lng.toFixed(4)}`);
 
   // Add to saved markers array
   savedMarkers.push({
@@ -195,12 +263,52 @@ function addToSavedLocations(lat, lng, name) {
     name,
     marker,
   });
+}
 
-  // Update the markers list
-  updateMarkersList();
+function persistSavedLocations() {
+  try {
+    localStorage.setItem(
+      savedLocationsStorageKey,
+      JSON.stringify(savedMarkers.map(({ lat, lng, name }) => ({ lat, lng, name }))),
+    );
+    return true;
+  } catch (error) {
+    console.error('Failed to save locations to localStorage:', error);
+    showToast('Could not save locations to this browser.', true);
+    return false;
+  }
+}
 
-  // Show toast notification
-  showToast(`Location ${name} saved successfully!`);
+function loadSavedLocations() {
+  let storedLocations;
+  try {
+    storedLocations = JSON.parse(localStorage.getItem(savedLocationsStorageKey) || '[]');
+  } catch (error) {
+    console.error('Failed to load locations from localStorage:', error);
+    showToast('Could not load saved locations from this browser.', true);
+    return;
+  }
+
+  if (!Array.isArray(storedLocations)) {
+    showToast('Saved locations data is invalid.', true);
+    return;
+  }
+
+  storedLocations.forEach((location) => {
+    const lat = Number(location?.lat);
+    const lng = Number(location?.lng);
+    if (
+      Number.isFinite(lat) &&
+      Number.isFinite(lng) &&
+      lat >= -90 &&
+      lat <= 90 &&
+      lng >= -180 &&
+      lng <= 180 &&
+      typeof location?.name === 'string'
+    ) {
+      createSavedLocation(lat, lng, location.name);
+    }
+  });
 }
 
 // Function to update the markers list in the sidebar
@@ -208,27 +316,37 @@ function updateMarkersList() {
   markersList.innerHTML = '';
 
   if (savedMarkers.length === 0) {
-    markersList.innerHTML = '<p class="empty-message">No saved locations yet.</p>';
+    markersList.innerHTML = '<li class="empty-message">No saved locations yet.</li>';
     return;
   }
 
   savedMarkers.forEach((marker, index) => {
     const listItem = document.createElement('li');
     listItem.className = 'marker-item';
-    listItem.innerHTML = html`
-      <div class="marker-info">
-        <div class="marker-name">${marker.name}</div>
-        <div class="marker-coords">${marker.lat.toFixed(4)}, ${marker.lng.toFixed(4)}</div>
-      </div>
-      <div class="marker-actions">
-        <button class="marker-btn zoom" data-index="${index}" title="Zoom to location">
-          <i class="fas fa-search-plus"></i>
-        </button>
-        <button class="marker-btn delete" data-index="${index}" title="Delete location">
-          <i class="fas fa-trash"></i>
-        </button>
-      </div>
-    `;
+    const markerInfo = document.createElement('div');
+    markerInfo.className = 'marker-info';
+    const markerName = document.createElement('div');
+    markerName.className = 'marker-name';
+    markerName.textContent = marker.name;
+    const markerCoords = document.createElement('div');
+    markerCoords.className = 'marker-coords';
+    markerCoords.textContent = `${marker.lat.toFixed(4)}, ${marker.lng.toFixed(4)}`;
+    markerInfo.append(markerName, markerCoords);
+
+    const markerActions = document.createElement('div');
+    markerActions.className = 'marker-actions';
+    const zoomButton = document.createElement('button');
+    zoomButton.className = 'marker-btn zoom';
+    zoomButton.dataset.index = String(index);
+    zoomButton.title = 'Zoom to location';
+    zoomButton.innerHTML = '<i class="fas fa-search-plus"></i>';
+    const deleteButton = document.createElement('button');
+    deleteButton.className = 'marker-btn delete';
+    deleteButton.dataset.index = String(index);
+    deleteButton.title = 'Delete location';
+    deleteButton.innerHTML = '<i class="fas fa-trash"></i>';
+    markerActions.append(zoomButton, deleteButton);
+    listItem.append(markerInfo, markerActions);
 
     markersList.appendChild(listItem);
   });
@@ -236,7 +354,8 @@ function updateMarkersList() {
   // Add event listeners to action buttons
   document.querySelectorAll('.marker-btn.zoom').forEach((btn) => {
     btn.addEventListener('click', (e) => {
-      const index = e.currentTarget.getAttribute('data-index');
+      const index = Number(e.currentTarget.dataset.index);
+      if (!Number.isInteger(index) || !savedMarkers[index]) return;
       const marker = savedMarkers[index];
       map.flyTo([marker.lat, marker.lng], 15);
       marker.marker.openPopup();
@@ -246,12 +365,92 @@ function updateMarkersList() {
 
   document.querySelectorAll('.marker-btn.delete').forEach((btn) => {
     btn.addEventListener('click', (e) => {
-      const index = e.currentTarget.getAttribute('data-index');
+      const index = Number(e.currentTarget.dataset.index);
+      if (!Number.isInteger(index) || !savedMarkers[index]) return;
       const marker = savedMarkers[index];
       map.removeLayer(marker.marker);
       savedMarkers.splice(index, 1);
+      const locationsPersisted = persistSavedLocations();
       updateMarkersList();
-      showToast(`"${marker.name}" has been removed.`);
+      if (locationsPersisted) {
+        showToast(`"${marker.name}" has been removed.`);
+      }
     });
   });
 }
+
+// Function to search for a location
+function searchLocation() {
+  const query = document.getElementById('search-input').value.trim();
+
+  if (!query) {
+    showToast('Please enter a location to search.', true);
+    return;
+  }
+
+  // Use Nominatim to search for the location
+  fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(query)}`)
+    .then((response) => {
+      if (!response.ok) {
+        throw new Error(`Search request failed with status ${response.status}`);
+      }
+      return response.json();
+    })
+    .then((data) => {
+      if (data.length > 0) {
+        const { lat, lon, display_name } = data[0];
+        const latitude = Number(lat);
+        const longitude = Number(lon);
+
+        if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) {
+          showToast('The search returned invalid coordinates.', true);
+          return;
+        }
+
+        map.flyTo([latitude, longitude], 12);
+        updateCoordinates(latitude, longitude);
+
+        // Add a marker at the searched location
+        if (currentMarker) {
+          map.removeLayer(currentMarker);
+        }
+
+        currentMarker = L.marker([latitude, longitude]).addTo(map);
+        addSaveButtonToMarker(currentMarker, query || display_name);
+        currentMarker.openPopup();
+
+        document.getElementById('search-input').value = '';
+
+        showToast(`Searched location: ${display_name}`);
+      } else {
+        showToast('Location not found. Please try another search term.', true);
+      }
+    })
+    .catch((error) => {
+      console.error('Error searching location: ', error);
+      showToast('An error occurred while searching for the location.', true);
+    });
+}
+
+// Function to show toast notifications
+function showToast(message, isError = false) {
+  toast.textContent = message;
+  toast.style.backgroundColor = isError ? 'var(--danger-color)' : 'var(--dark-color)';
+  toast.classList.add('show');
+  clearTimeout(showToast.timer);
+  showToast.timer = setTimeout(() => {
+    toast.classList.remove('show');
+  }, 3000);
+}
+
+function escapeHtml(value) {
+  return String(value)
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll("'", '&#039;');
+}
+
+loadSavedLocations();
+updateMarkersList();
