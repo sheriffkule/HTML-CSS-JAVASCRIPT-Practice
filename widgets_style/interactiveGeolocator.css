@@ -114,8 +114,8 @@ body {
 }
 
 .sidebar {
-    width: 350px;
-    min-width: 300px;
+    max-width: 350px;
+    min-width: fit-content;
     display: flex;
     flex-direction: column;
     gap: 1.5rem;
@@ -148,6 +148,8 @@ h3 {
     display: flex;
     justify-content: space-between;
     align-items: center;
+    border: none;
+    border-bottom: 1px solid rgb(0 0 0 / 0.2);
 
     span:first-child {
         font-weight: 500;
@@ -184,5 +186,74 @@ h3 {
     }
     &:active {
         transform: translateY(0) scaleX(0.98);
+    }
+}
+
+.search-box {
+    display: flex;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+    border: none;
+}
+
+#search-input {
+    flex: 1;
+    padding: 0.8rem;
+    border: 1px solid #bbb;
+    border-radius: var(--border-radius);
+    font-family: inherit;
+    outline: transparent;
+    transition: var(--transition);
+    caret-animation: manual;
+    caret-shape: block;
+    caret-color: var(--primary);
+    animation: caret-animation infinite linear 1.2s;
+
+    &:focus {
+        border-color: var(--primary);
+        box-shadow: 0 0 0 2px rgb(67 97 238 / 0.2),
+        inset 0 0 0 2px rgb(67 97 238 / 0.2);
+    }
+    &::placeholder {
+        transform-origin: left;
+        transition: var(--transition);
+    }
+    &:focus::placeholder {
+        transform: scaleX(0);
+    }
+}
+
+@keyframes caret-animation {
+  50% {
+    caret-color: transparent;
+    caret-shape: bar;
+  }
+}
+
+#search-btn {
+    padding-inline: 1rem;
+    background-color: var(--primary);
+    color: white;
+    border: none;
+    border-radius: var(--border-radius);
+    cursor: pointer;
+    transition: var(--transition);
+
+    &:hover {
+        background-color: var(--secondary);
+        box-shadow: var(--box-shadow);
+        transform: scale(1.03);
+    }
+    &:active {
+        transform: scale(1);
+        box-shadow: inset 2px 2px 1px var(--primary),
+        inset -2px -2px 4px var(--primary);
+    }
+    i {
+        font-size: 1rem;
+        transition: var(--transition);
+    }
+    &:hover i {
+        transform: rotate(39deg);
     }
 }
