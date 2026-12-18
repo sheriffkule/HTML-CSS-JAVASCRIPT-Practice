@@ -3,7 +3,7 @@ document.addEventListener('DOMContentLoaded', function () {
   const products = [
     {
       id: 1,
-      name: 'Wireless Bluetooth Headphones',
+      title: 'Wireless Bluetooth Headphones',
       price: 89.99,
       category: 'Electronics',
       description: 'High-quality wireless headphones with noise cancellation and 30-hour battery life.',
@@ -12,7 +12,7 @@ document.addEventListener('DOMContentLoaded', function () {
       image:
         'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1000&q=80',
       isNew: true,
-      inWishList: false,
+      inWishlist: false,
     },
     {
       id: 2,
@@ -154,6 +154,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     sortBy.addEventListener('change', () => {
       currentSort = sortBy.value;
+      currentPage = 1;
       renderProducts();
     });
 
@@ -168,12 +169,12 @@ document.addEventListener('DOMContentLoaded', function () {
   function getFilteredProducts() {
     let filtered = [...products];
 
-    // FIlter by category\
+    // Filter by category
     if (currentCategory) {
       filtered = filtered.filter((product) => product.category === currentCategory);
     }
 
-    // FIlter by search
+    // Filter by search
     if (currentSearch) {
       filtered = filtered.filter(
         (product) =>
@@ -214,10 +215,15 @@ document.addEventListener('DOMContentLoaded', function () {
   // Render products to the DOM
   function renderProducts() {
     const filteredProducts = getFilteredProducts();
+    const totalPages = Math.ceil(filteredProducts.length / productsPerPage);
+    if (totalPages > 0 && currentPage > totalPages) {
+      currentPage = totalPages;
+    }
     const paginatedProducts = getPaginatedProducts(filteredProducts);
 
     // Clear container
     productsContainer.innerHTML = '';
+    productsContainer.classList.toggle('products-list', currentView === 'list');
 
     // Show no results message if no products match filter
     if (filteredProducts.length === 0) {
@@ -235,11 +241,11 @@ document.addEventListener('DOMContentLoaded', function () {
     // Render each product
     paginatedProducts.forEach((product) => {
       const productElement = document.createElement('div');
-      productElement.className = `product-card ${currentView === 'list' ? 'products-list' : ''}`;
+      productElement.className = 'product-card';
 
       // Generate star rating HTML
-      const fullStars = Math.floor(products.rating);
-      const hasHalfStar = products.rating % 1 >= 0.5;
+      const fullStars = Math.floor(product.rating);
+      const hasHalfStar = product.rating % 1 >= 0.5;
       let starsHtml = '';
 
       for (let i = 0; i < 5; i++) {
@@ -255,8 +261,8 @@ document.addEventListener('DOMContentLoaded', function () {
       productElement.innerHTML = `
         <div class="image-container">
           <img src="${product.image}" alt="${product.title}" class="product-image" />
-          ${product.isNew ? '<span class="new-badge">NEW</span>' : ''}
-          <div class="wishlist-btn ${product.inWishList ? 'active' : ''}" data-id="${product.id}">
+          ${product.isNew ? '<span class="product-badge">NEW</span>' : ''}
+          <div class="wishlist-btn ${product.inWishlist ? 'active' : ''}" data-id="${product.id}" role="button" tabindex="0" aria-label="Toggle wishlist" aria-pressed="${product.inWishlist ? 'true' : 'false'}">
             <i class="fas fa-heart"></i>
           </div>
         </div>
@@ -273,14 +279,14 @@ document.addEventListener('DOMContentLoaded', function () {
           </div>
           <div class="product-footer">
             <div class="product-actions">
-              <button class="btn btn-icon" title="Quick view">
+              <button type="button" class="btn btn-icon" title="Quick view">
                 <i class="fas fa-eye"></i>
               </button>
-              <button class="btn btn-icon" title="Add to compare">
+              <button type="button" class="btn btn-icon" title="Add to compare">
                 <i class="fas fa-exchange-alt"></i>
               </button>
             </div>
-            <button class="btn btn-primary"><i class="fas fa-shopping-cart"></i> Add to Cart</button>
+            <button type="button" class="btn btn-primary"><i class="fas fa-shopping-cart"></i> Add to Cart</button>
           </div>
         </div>
       `;
@@ -293,11 +299,21 @@ document.addEventListener('DOMContentLoaded', function () {
 
     // Add event listeners to wishlist buttons
     document.querySelectorAll('.wishlist-btn').forEach((btn) => {
-      btn.addEventListener('click', function () {
-        const productId = parseInt(this.getAttribute('data-id'));
+      const toggleWishlist = function () {
+        const productId = Number.parseInt(this.dataset.id, 10);
         const product = products.find((p) => p.id === productId);
-        product.inWishList = !product.inWishList;
+        if (!product) return;
+        product.inWishlist = !product.inWishlist;
         this.classList.toggle('active');
+        this.setAttribute('aria-pressed', product.inWishlist ? 'true' : 'false');
+      };
+
+      btn.addEventListener('click', toggleWishlist);
+      btn.addEventListener('keydown', function (event) {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          toggleWishlist.call(this);
+        }
       });
     });
   }

@@ -61,6 +61,7 @@ fieldset {
 
 .view-toggle {
     display: flex;
+    width: fit-content;
     background-color: white;
     border-radius: var(--border-radius);
     box-shadow: var(--box-shadow);
@@ -228,4 +229,235 @@ option::checkmark {
     display: flex;
     flex-direction: column;
     gap: 1rem;
+}
+
+.product-card {
+    background: var(--light);
+    border-radius: var(--border-radius);
+    overflow: hidden;
+    box-shadow: var(--box-shadow);
+    transition: var(--transition);
+    display: flex;
+    flex-direction: column;
+    height: auto;
+
+    &:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 15px 30px rgb(0 0 0 / 0.25);
+    }
+}
+
+.products-list .product-card {
+    flex-direction: row;
+}
+
+.products-list .image-container {
+    flex: 0 0 220px;
+}
+
+.products-list .product-image {
+    width: 220px;
+    height: 100%;
+    min-height: 220px;
+}
+
+.product-image {
+    width: 100%;
+    height: 200px;
+    object-fit: cover;
+    border-bottom: 1px solid rgb(0 0 0 / 0.15);
+}
+
+.product-content {
+    padding: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    flex-grow: 1;
+}
+
+.product-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.5rem;
+}
+
+.product-title {
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: var(--dark);
+}
+
+.product-price {
+    font-size: 1.3rem;
+    font-weight: 800;
+    color: var(--primary);
+}
+
+.product-category {
+    display: inline-block;
+    background: var(--accent);
+    color: white;
+    padding: 0.25rem 0.75rem;
+    border-radius: 50px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    margin-bottom: 0.75rem;
+}
+
+.product-description {
+    color: #555;
+    font-size: 0.9rem;
+    margin-bottom: 1rem;
+    line-height: 1.5;
+}
+
+.product-rating {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    margin-bottom: 1rem;
+}
+
+.product-rating .stars {
+    color: var(--warning);
+}
+
+.product-rating .reviews {
+    font-size: 0.8rem;
+    color: #555;
+}
+
+.product-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: auto;
+}
+
+.product-actions {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.btn {
+    padding: 0.5rem 1rem;
+    border: none;
+    border-radius: var(--border-radius);
+    cursor: pointer;
+    transition: var(--transition);
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.btn-primary {
+    background: var(--primary);
+    color: white;
+
+    &:hover {
+        background: var(--secondary);
+    }
+}
+
+.btn-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    display: grid;
+    place-content: center;
+    background: rgb(67 97 238 / 0.2);
+    color: var(--primary);
+
+    &:hover {
+        background: var(--primary);
+        color: white;
+    }
+}
+
+.wishlist-btn {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    background-color: white;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    display: grid;
+    place-content: center;
+    box-shadow: var(--box-shadow);
+    cursor: pointer;
+    transition: var(--transition);
+    z-index: 1;
+
+    &.active {
+        color: var(--danger);
+    }
+    &:hover {
+        transform: scale(1.1);
+    }
+}
+
+.product-badge {
+    position: absolute;
+    top: 1rem;
+    left: 1rem;
+    background: var(--danger);
+    color: white;
+    padding: 0.25rem 0.75rem;
+    border-radius: 50px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    z-index: 1;
+}
+
+.image-container {
+    position: relative;
+}
+
+.no-results {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 2rem;
+    color: #595959;
+}
+
+.pagination {
+    display: flex;
+    justify-content: center;
+    gap: 0.5rem;
+    margin-top: 2rem;
+}
+
+.pagination button {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: none;
+    background: white;
+    box-shadow: var(--box-shadow);
+    cursor: pointer;
+    transition: var(--transition);
+
+    &.active {
+        background: var(--primary);
+        color: white;
+    }
+    &:hover:not(.active) {
+        background: rgb(67 97 238 / 0.2);
+    }
+}
+
+@media (width <= 768px) {
+    .products-list .product-card {
+        flex-direction: column;
+    }
+    .products-list .product-image {
+        width: 100%;
+        height: 200px;
+    }
+    .controls, .filter-sort {
+        flex-direction: column;
+    }
 }
