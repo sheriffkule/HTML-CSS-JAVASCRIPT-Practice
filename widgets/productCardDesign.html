@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Product Card Design</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/all.min.css" />
+    <link rel="stylesheet" href="/widgets_style/productCardDesign.css" />
+  </head>
+  <body>
+    <div class="container">
+      <header>
+        <h1>Product Card Design</h1>
+        <section class="controls">
+          <fieldset class="view-toggle">
+            <button class="active" id="grid-view"><i class="fas fa-th"></i></button>
+            <button id="list-view"><i class="fas fa-list"></i></button>
+          </fieldset>
+          <fieldset class="filter-sort">
+            <select id="category-filter">
+              <option value="">All</option>
+              <option value="Electronics">Electronics</option>
+              <option value="Clothing">Clothing</option>
+              <option value="Home">Home</option>
+              <option value="Beauty">Beauty</option>
+              <option value="Sports">Sports</option>
+            </select>
+            <select id="sort-by">
+              <option value="default">Sort by</option>
+              <option value="price-asc">Price: Low to High</option>
+              <option value="price-desc">Price: High to Low</option>
+              <option value="rating">Rating</option>
+              <option value="name">Name</option>
+            </select>
+            <input type="text" id="search" class="search-input" placeholder="Search products..." />
+          </fieldset>
+        </section>
+      </header>
+
+      <section class="products-grid" id="products-container">
+        <!-- Products will be inserted here by JavaScript -->
+      </section>
+
+      <article class="pagination" id="pagination">
+        <!-- Pagination will be inserted here by JavaScript -->
+      </article>
+    </div>
+
+    <script src="/widgets_script/productCardDesign.js"></script>
+  </body>
+</html>
