@@ -4,6 +4,7 @@
     --accent: #4cc9f0;
     --dark: #1a1a2e;
     --light: #f1f2fa;
+    --border-color: #bfc3c7;
     --success: #4bb543;
     --warning: #f9a826;
     --danger: #f72585;
@@ -112,6 +113,85 @@ select, .search-input {
     border-color: var(--primary);
     box-shadow: 0 0 0 2px rgb(67 97 238 / 0.2),
     inset 0 0 0 2px rgb(67 97 238 / 0.2);
+}
+
+select,
+::picker(select) {
+  appearance: base-select;
+  cursor: pointer;
+}
+
+:open::picker(select) {
+    opacity: 1;
+    height: auto;
+    overflow: clip;
+
+    @starting-style {
+        opacity: 0;
+        height: 0;
+    }
+}
+
+::picker(select) {
+  border-radius: 8px;
+  border: 2px solid var(--primary);
+  opacity: 0;
+  height: 0;
+  overflow: clip;
+  interpolate-size: allow-keywords;
+  transition: height 0.5s, opacity 0.5s, display 0.5s, overlay .5s;
+  transition-behavior: allow-discrete;
+}
+
+select::picker-icon {
+  font-size: 16px;
+  color: var(--primary);
+  transition: 0.3s rotate;
+}
+
+select:open::picker-icon {
+  rotate: 180deg;
+  color: var(--success);
+}
+
+select:open {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 2px rgb(67 97 238 / 0.2),
+    inset 0 0 0 2px rgb(67 97 238 / 0.2);
+    background-color: var(--card);
+}
+
+option {
+  border: 1px solid var(--border-color);
+  background: var(--primary);
+  padding: 2px 0 2px 12px;
+  color: white;
+  padding-right: 18px;
+  cursor: pointer;
+  transition: background 0.3s ease;
+
+  &:nth-child(1) {
+    border-radius: 8px 8px 0 0;
+  }
+  &:last-child {
+    border-radius: 0 0 8px 8px;
+  }
+}
+
+option:is(:hover, :focus) {
+  background: var(--secondary);
+}
+
+option:checked {
+  font-weight: bold;
+  letter-spacing: 1px;
+  color: var(--success);
+  background-color: var(--secondary);
+}
+
+option::checkmark {
+  color: var(--success);
+  font-size: 1.5rem;
 }
 
 .search-input {

@@ -201,5 +201,154 @@ document.addEventListener('DOMContentLoaded', function () {
         filtered.sort((a, b) => a.id - b.id);
         break;
     }
+    return filtered;
   }
+
+  // Get products for current page
+  function getPaginatedProducts(filteredProducts) {
+    const startIndex = (currentPage - 1) * productsPerPage;
+    const endIndex = startIndex + productsPerPage;
+    return filteredProducts.slice(startIndex, endIndex);
+  }
+
+  // Render products to the DOM
+  function renderProducts() {
+    const filteredProducts = getFilteredProducts();
+    const paginatedProducts = getPaginatedProducts(filteredProducts);
+
+    // Clear container
+    productsContainer.innerHTML = '';
+
+    // Show no results message if no products match filter
+    if (filteredProducts.length === 0) {
+      productsContainer.innerHTML = `
+        <div class="no-results">
+          <i class="fas fa-search" style="font-size: 3rem; margin-bottom: 1rem;"></i>
+          <h3>No products found</h3>
+          <p>Try adjusting your search or filter criteria.</p>
+        </div>
+      `;
+      paginationContainer.innerHTML = '';
+      return;
+    }
+
+    // Render each product
+    paginatedProducts.forEach((product) => {
+      const productElement = document.createElement('div');
+      productElement.className = `product-card ${currentView === 'list' ? 'products-list' : ''}`;
+
+      // Generate star rating HTML
+      const fullStars = Math.floor(products.rating);
+      const hasHalfStar = products.rating % 1 >= 0.5;
+      let starsHtml = '';
+
+      for (let i = 0; i < 5; i++) {
+        if (i < fullStars) {
+          starsHtml += '<i class="fas fa-star"></i>';
+        } else if (i === fullStars && hasHalfStar) {
+          starsHtml += '<i class="fas fa-star-half-alt"></i>';
+        } else {
+          starsHtml += '<i class="far fa-star"></i>';
+        }
+      }
+
+      productElement.innerHTML = `
+        <div class="image-container">
+          <img src="${product.image}" alt="${product.title}" class="product-image" />
+          ${product.isNew ? '<span class="new-badge">NEW</span>' : ''}
+          <div class="wishlist-btn ${product.inWishList ? 'active' : ''}" data-id="${product.id}">
+            <i class="fas fa-heart"></i>
+          </div>
+        </div>
+        <div class="product-content">
+          <div class="product-header">
+            <h3 class="product-title">${product.title}</h3>
+            <span class="product-price">$${product.price.toFixed(2)}</span>
+          </div>
+          <span class="product-category">${product.category}</span>
+          <p class="product-description">${product.description}</p>
+          <div class="product-rating">
+            <div class="stars">${starsHtml}</div>
+            <span class="reviews">(${product.reviews})</span>
+          </div>
+          <div class="product-footer">
+            <div class="product-actions">
+              <button class="btn btn-icon" title="Quick view">
+                <i class="fas fa-eye"></i>
+              </button>
+              <button class="btn btn-icon" title="Add to compare">
+                <i class="fas fa-exchange-alt"></i>
+              </button>
+            </div>
+            <button class="btn btn-primary"><i class="fas fa-shopping-cart"></i> Add to Cart</button>
+          </div>
+        </div>
+      `;
+
+      productsContainer.appendChild(productElement);
+    });
+
+    // Render pagination
+    renderPagination(filteredProducts.length);
+
+    // Add event listeners to wishlist buttons
+    document.querySelectorAll('.wishlist-btn').forEach((btn) => {
+      btn.addEventListener('click', function () {
+        const productId = parseInt(this.getAttribute('data-id'));
+        const product = products.find((p) => p.id === productId);
+        product.inWishList = !product.inWishList;
+        this.classList.toggle('active');
+      });
+    });
+  }
+
+  // Render pagination
+  function renderPagination(totalProducts) {
+    const totalPages = Math.ceil(totalProducts / productsPerPage);
+
+    // Clear pagination container
+    paginationContainer.innerHTML = '';
+
+    // Don't show pagination if only one page
+    if (totalPages <= 1) return;
+
+    // Previous button
+    const prevButton = document.createElement('button');
+    prevButton.innerHTML = '<i class="fas fa-chevron-left"></i>';
+    prevButton.disabled = currentPage === 1;
+    prevButton.addEventListener('click', () => {
+      if (currentPage > 1) {
+        currentPage--;
+        renderProducts();
+      }
+    });
+    paginationContainer.appendChild(prevButton);
+
+    // Page buttons
+    for (let i = 1; i <= totalPages; i++) {
+      const pageButton = document.createElement('button');
+      pageButton.textContent = i;
+      pageButton.className = currentPage === i ? 'active' : '';
+      pageButton.addEventListener('click', () => {
+        currentPage = i;
+        renderProducts();
+      });
+      paginationContainer.appendChild(pageButton);
+    }
+
+    // Next button
+    const nextButton = document.createElement('button');
+    nextButton.innerHTML = '<i class="fas fa-chevron-right"></i>';
+    nextButton.disabled = currentPage === totalPages;
+    nextButton.addEventListener('click', () => {
+      if (currentPage < totalPages) {
+        currentPage++;
+        renderProducts();
+      }
+    });
+    paginationContainer.appendChild(nextButton);
+  }
+
+  // Initialize the app
+  init();
 });
