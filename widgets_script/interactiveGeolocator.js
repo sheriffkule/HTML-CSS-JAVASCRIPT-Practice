@@ -204,13 +204,12 @@ function placeMarker(lat, lng, name = 'Marker') {
   currentMarker.on('dragend', (e) => {
     const { lat, lng } = e.target.getLatLng();
     updateCoordinates(lat, lng);
+    updateMarkerPopupContent(currentMarker, name);
   });
 }
 
 function addSaveButtonToMarker(marker, name) {
-  marker.bindPopup(
-    `<b>${escapeHtml(name)}</b><br><button type="button" class="save-location-btn">Save location</button>`,
-  );
+  updateMarkerPopupContent(marker, name);
   marker.on('popupopen', (event) => {
     const saveButton = event.popup.getElement().querySelector('.save-location-btn');
     saveButton.addEventListener('click', () => {
@@ -219,6 +218,16 @@ function addSaveButtonToMarker(marker, name) {
       marker.closePopup();
     });
   });
+}
+
+function updateMarkerPopupContent(marker, name) {
+  const { lat, lng } = marker.getLatLng();
+  const content = `<b>${escapeHtml(name)}</b><br>Latitude: ${lat.toFixed(4)}<br>Longitude: ${lng.toFixed(4)}<br><button type="button" class="save-location-btn">Save location</button>`;
+  if (marker.getPopup()) {
+    marker.setPopupContent(content);
+  } else {
+    marker.bindPopup(content);
+  }
 }
 
 // Function to add location to saved locations
@@ -340,12 +349,73 @@ function updateMarkersList() {
     zoomButton.dataset.index = String(index);
     zoomButton.title = 'Zoom to location';
     zoomButton.innerHTML = '<i class="fas fa-search-plus"></i>';
+    const editButton = document.createElement('button');
+    editButton.type = 'button';
+    editButton.className = 'marker-btn edit';
+    editButton.title = 'Edit location name';
+    editButton.setAttribute('aria-label', `Edit ${marker.name}`);
+    editButton.innerHTML = '<i class="fas fa-pen"></i>';
+    editButton.addEventListener('click', () => {
+      const nameInput = document.createElement('input');
+      nameInput.type = 'text';
+      nameInput.className = 'marker-name';
+      nameInput.value = marker.name;
+      nameInput.setAttribute('aria-label', `Location name: ${marker.name}`);
+      markerName.replaceWith(nameInput);
+
+      const saveButton = document.createElement('button');
+      saveButton.type = 'button';
+      saveButton.className = 'marker-btn save';
+      saveButton.title = 'Save location name';
+      saveButton.setAttribute('aria-label', 'Save location name');
+      saveButton.innerHTML = '<i class="fas fa-check"></i>';
+      editButton.replaceWith(saveButton);
+
+      const saveName = () => {
+        const newName = nameInput.value.trim();
+        if (!newName) {
+          showToast('Location name cannot be empty.', true);
+          nameInput.focus();
+          return;
+        }
+
+        if (newName === marker.name) {
+          updateMarkersList();
+          return;
+        }
+
+        const previousName = marker.name;
+        marker.name = newName;
+        if (!persistSavedLocations()) {
+          marker.name = previousName;
+          return;
+        }
+
+        marker.marker.setPopupContent(
+          `<b>${escapeHtml(newName)}</b><br>Lat: ${marker.lat.toFixed(4)}<br>Lng: ${marker.lng.toFixed(4)}`,
+        );
+        updateMarkersList();
+        showToast(`Location renamed to ${newName}.`);
+      };
+
+      saveButton.addEventListener('click', saveName);
+      nameInput.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter') {
+          event.preventDefault();
+          saveButton.click();
+        } else if (event.key === 'Escape') {
+          updateMarkersList();
+        }
+      });
+      nameInput.focus();
+      nameInput.select();
+    });
     const deleteButton = document.createElement('button');
     deleteButton.className = 'marker-btn delete';
     deleteButton.dataset.index = String(index);
     deleteButton.title = 'Delete location';
     deleteButton.innerHTML = '<i class="fas fa-trash"></i>';
-    markerActions.append(zoomButton, deleteButton);
+    markerActions.append(zoomButton, editButton, deleteButton);
     listItem.append(markerInfo, markerActions);
 
     markersList.appendChild(listItem);
@@ -357,6 +427,7 @@ function updateMarkersList() {
       const index = Number(e.currentTarget.dataset.index);
       if (!Number.isInteger(index) || !savedMarkers[index]) return;
       const marker = savedMarkers[index];
+      updateCoordinates(marker.lat, marker.lng);
       map.flyTo([marker.lat, marker.lng], 15);
       marker.marker.openPopup();
       showToast(`Zooming to ${marker.name}`);
@@ -416,7 +487,7 @@ function searchLocation() {
         }
 
         currentMarker = L.marker([latitude, longitude]).addTo(map);
-        addSaveButtonToMarker(currentMarker, query || display_name);
+        addSaveButtonToMarker(currentMarker, display_name);
         currentMarker.openPopup();
 
         document.getElementById('search-input').value = '';

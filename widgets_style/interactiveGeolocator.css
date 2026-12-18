@@ -6,6 +6,7 @@
     --accent: #4cc9f0;
     --light: #f1f2fa;
     --dark: #212529;
+    --gray: #6c757d;
     --success: #4caf50;
     --warning: #ff9800;
     --danger: #f44336;
@@ -190,6 +191,23 @@ h3 {
     }
 }
 
+.save-location-btn {
+    width: 100%;
+    color: white;
+    background: var(--primary);
+    margin-top: 0.5rem;
+    border: none;
+    border-radius: var(--border-radius);
+    padding: 0.25rem;
+    cursor: pointer;
+    transition: var(--transition);
+
+    &:hover {
+        background-color: var(--secondary);
+        box-shadow: var(--box-shadow);
+    }
+}
+
 .search-box {
     display: flex;
     gap: 0.5rem;
@@ -257,4 +275,124 @@ h3 {
     &:hover i {
         transform: rotate(39deg);
     }
+}
+
+.markers-list {
+    max-height: 300px;
+    overflow-y: auto;
+    padding-right: 0.5rem;
+}
+
+.marker-item {
+    background-color: #f8f9fa;
+    padding: 0.8rem;
+    border-radius: var(--border-radius);
+    margin-bottom: 0.8rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    transition: var(--transition);
+
+    &:nth-child(odd) {
+        background-color: #e8e9ea;
+    }
+    &:hover {
+        background-color: #d9ecef;
+    }
+}
+
+.marker-info {
+    flex: 1;
+}
+
+.marker-name {
+    max-width: 200px;
+    white-space: wrap;
+}
+
+.marker-coords {
+    font-family: monospace;
+    font-size: 0.9rem;
+    color: var(--secondary);
+}
+
+.marker-actions {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.marker-btn {
+    background: none;
+    border: none;
+    color: var(--gray);
+    cursor: pointer;
+    transition: var(--transition);
+    font-size: 0.9rem;
+
+    &:hover {
+        color: var(--primary);
+        transform: scale(1.2);
+    }
+    &.delete:hover {
+        color: var(--danger);
+    }
+}
+
+.empty-message {
+    text-align: center;
+    color: var(--gray);
+    font-style: italic;
+    padding-block: 1rem;
+}
+
+.toast {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    background-color: var(--dark);
+    color: white;
+    padding: 0.8rem 1.5rem;
+    border-radius: var(--border-radius);
+    box-shadow: var(--box-shadow);
+    opacity: 0;
+    transition: var(--transition);
+    z-index: 1000;
+
+    &.show {
+        opacity: 1;
+    }
+}
+
+@media (width <= 992px) {
+    .main-content {
+        flex-direction: column;
+    }
+    .sidebar {
+        max-width: 100%;
+    }
+    #map {
+        min-height: 400px;
+    }
+}
+
+@media (width <= 576px) {
+    .main-content, .coordinates-card, .search-card, .markers-card {
+        padding: 1rem;
+    }
+}
+
+::-webkit-scrollbar {
+    width: 8px;
+    background-color: rgb(0 0 0 / 0.2);
+    border: 0.5px dotted var(--dark);
+}
+
+::-webkit-scrollbar-thumb {
+    background: var(--primary);
+    border-radius: 8px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: var(--secondary);
 }
