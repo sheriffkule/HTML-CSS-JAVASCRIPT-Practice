@@ -106,4 +106,100 @@ document.addEventListener('DOMContentLoaded', function () {
       inWishlist: false,
     },
   ];
+
+  // DOM Elements
+  const productsContainer = document.getElementById('products-container');
+  const gridViewBtn = document.getElementById('grid-view');
+  const listViewBtn = document.getElementById('list-view');
+  const categoryFilter = document.getElementById('category-filter');
+  const sortBy = document.getElementById('sort-by');
+  const searchInput = document.getElementById('search');
+  const paginationContainer = document.getElementById('pagination');
+
+  // State variables
+  let currentView = 'grid';
+  let currentCategory = '';
+  let currentSort = 'default';
+  let currentSearch = '';
+  let currentPage = 1;
+  const productsPerPage = 6;
+
+  // Initialize the app
+  function init() {
+    renderProducts();
+    setupEventListeners();
+  }
+
+  // Set up event listeners
+  function setupEventListeners() {
+    gridViewBtn.addEventListener('click', () => {
+      currentView = 'grid';
+      gridViewBtn.classList.add('active');
+      listViewBtn.classList.remove('active');
+      renderProducts();
+    });
+
+    listViewBtn.addEventListener('click', () => {
+      currentView = 'list';
+      listViewBtn.classList.add('active');
+      gridViewBtn.classList.remove('active');
+      renderProducts();
+    });
+
+    categoryFilter.addEventListener('change', () => {
+      currentCategory = categoryFilter.value;
+      currentPage = 1;
+      renderProducts();
+    });
+
+    sortBy.addEventListener('change', () => {
+      currentSort = sortBy.value;
+      renderProducts();
+    });
+
+    searchInput.addEventListener('input', (e) => {
+      currentSearch = e.target.value.toLowerCase();
+      currentPage = 1;
+      renderProducts();
+    });
+  }
+
+  // Filter, sort and paginate products
+  function getFilteredProducts() {
+    let filtered = [...products];
+
+    // FIlter by category\
+    if (currentCategory) {
+      filtered = filtered.filter((product) => product.category === currentCategory);
+    }
+
+    // FIlter by search
+    if (currentSearch) {
+      filtered = filtered.filter(
+        (product) =>
+          product.title.toLowerCase().includes(currentSearch) ||
+          product.description.toLowerCase().includes(currentSearch),
+      );
+    }
+
+    // Sort products
+    switch (currentSort) {
+      case 'price-asc':
+        filtered.sort((a, b) => a.price - b.price);
+        break;
+      case 'price-desc':
+        filtered.sort((a, b) => b.price - a.price);
+        break;
+      case 'rating':
+        filtered.sort((a, b) => b.rating - a.rating);
+        break;
+      case 'name':
+        filtered.sort((a, b) => a.title.localeCompare(b.title));
+        break;
+      default:
+        // Default sorting (by ID or whatever)
+        filtered.sort((a, b) => a.id - b.id);
+        break;
+    }
+  }
 });
