@@ -114,4 +114,115 @@ document.addEventListener('DOMContentLoaded', function () {
 
   // Close modal button event listener
   document.getElementById('close-modal').addEventListener('click', closeModal);
+
+  // Detect system specifications
+  function detectSystemSpecs() {
+    // OS
+    const os = navigator.userAgent;
+    let osName = 'Unknown OS';
+
+    if (os.includes('Windows')) {
+      osName = 'Windows';
+      if (os.includes('Windows NT 10')) osName += ' 10/11';
+      else if (os.includes('Windows NT 6.3')) osName += ' 8.1';
+      else if (os.includes('Windows NT 6.2')) osName += ' 8';
+      else if (os.includes('Windows NT 6.1')) osName += ' 7';
+    } else if (os.includes('Mac')) {
+      osName = 'macOS';
+    } else if (os.includes('Linux')) {
+      osName = 'Linux';
+    } else if (os.includes('Android')) {
+      osName = 'Android';
+    } else if (os.includes('iOS')) {
+      osName = 'iOS';
+    }
+
+    document.getElementById('os').textContent = osName;
+
+    // CPU Cores
+    const cores = navigator.hardwareConcurrency || 'Unknown';
+    document.getElementById('cpu-cores').textContent = cores + (cores === 1 ? ' Core' : ' Cores');
+
+    // CPU Architecture
+    let cpuArch = 'Unknown';
+    if (
+      navigator.userAgent.includes('Win64') ||
+      navigator.userAgent.includes('Linux x86_64') ||
+      navigator.userAgent.includes('Macintosh; Intel Mac OS X') ||
+      navigator.userAgent.includes('WOW64')
+    ) {
+      cpuArch = '64-bit';
+    } else if (navigator.userAgent.includes('Win32') || navigator.userAgent.includes('Linux i686')) {
+      cpuArch = '32-bit';
+    }
+    document.getElementById('cpu-arch').textContent = cpuArch;
+
+    // Memory (approximation - not directly available in browsers)
+    // This is just a rough estimate based on device type
+    let ramEstimate = 'Unknown';
+    if (os.includes('Windows')) {
+      ramEstimate = '8GB+ (estimated)';
+    } else if (os.includes('Mac')) {
+      ramEstimate = '8GB+ (estimated)';
+    } else if (os.includes('Linux') || os.includes('Android') || os.includes('iOS')) {
+      ramEstimate = '4GB+ (estimated)';
+    }
+    document.getElementById('ram').textContent = ramEstimate;
+
+    // Screen Resolution
+    const width = window.screen.width * window.devicePixelRatio;
+    const height = window.screen.height * window.devicePixelRatio;
+    document.getElementById('resolution').textContent = `${width} x ${height}`;
+
+    // Browser
+    const userAgent = navigator.userAgent;
+    let browserName = 'Unknown Browser';
+
+    if (userAgent.includes('Firefox/')) {
+      browserName = 'Firefox';
+    } else if (userAgent.includes('Edg/')) {
+      browserName = 'Microsoft Edge';
+    } else if (userAgent.includes('Chrome/')) {
+      browserName = 'Google Chrome';
+    } else if (userAgent.includes('Safari/')) {
+      browserName = 'Safari';
+    } else if (userAgent.includes('Opera/') || userAgent.includes('OPR/')) {
+      browserName = 'Opera';
+    }
+    document.getElementById('browser').textContent = browserName;
+
+    // Online Status
+    const onlineStatus = navigator.onLine ? 'Online' : 'Offline';
+    document.getElementById('online-status').textContent = onlineStatus;
+    document.getElementById('online-status').style.color = navigator.onLine
+      ? 'var(--success)'
+      : 'var(--danger)';
+
+    // Battery status (if supported)
+    if ('getBattery' in navigator) {
+      navigator.getBattery().then(function (battery) {
+        const batteryLevel = Math.round(battery.level * 100);
+        let batteryText = `${batteryLevel}`;
+
+        if (battery.charging) {
+          batteryText += ' (Charging)';
+        } else if (batteryLevel < 20) {
+          batteryText += ' (Low)';
+        }
+
+        document.getElementById('battery').textContent = batteryText;
+
+        // Color code based on battery level
+        if (batteryLevel > 60) {
+          document.getElementById('battery').style.color = 'var(--success)';
+        } else if (batteryLevel) {
+          document.getElementById('battery').style.color = 'var(--warning)';
+        } else {
+          document.getElementById('battery').style.color = 'var(--danger)';
+        }
+      });
+    } else {
+      document.getElementById('battery').textContent = 'No supported';
+    }
+  }
 });
