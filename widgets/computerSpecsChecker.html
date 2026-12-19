@@ -26,7 +26,6 @@
                 <div class="spec-label">Operating System</div>
                 <div class="spec-value" id="os">Detecting...</div>
               </fieldset>
-              \
               <fieldset class="spec-item">
                 <div class="spec-label">CPU Cores</div>
                 <div class="spec-value" id="cpu-cores">Detecting...</div>
@@ -95,8 +94,45 @@
 
         <section class="comparison-section">
           <h2><i class="fas fa-tasks"></i> Compare With Recommended Specs</h2>
+          <article class="comparison-options">
+            <select id="usage-select" class="custom-select">
+              <option value="">Select a usage scenario...</option>
+              <option value="office">Office Work (Word, Excel, Email)</option>
+              <option value="design">Graphic Design (Photoshop, Illustrator)</option>
+              <option value="development">Software Development (VS Code, Docker)</option>
+              <option value="gaming">Gaming (Modern AAA Games)</option>
+              <option value="video-editing">Video Editing (Premiere, After Effects)</option>
+            </select>
+            <button class="btn primary-btn" id="compare-btn" disabled>
+              <i class="fas fa-balance-scale"></i> Compare
+            </button>
+          </article>
+
+          <article class="comparison-results" id="comparison-results">
+            <p>Select a usage scenario to compare your system specifications</p>
+          </article>
+        </section>
+
+        <section class="tips-section">
+          <h2><i class="fas fa-lightbulb"></i> Optimization Tips</h2>
+          <article class="tips-container" id="tips-container">
+            <!-- Tips will be dynamically inserted here -->
+          </article>
         </section>
       </main>
+
+      <footer class="footer__copy">
+        © <time datetime="" id="year"></time> Made with <span>♥</span> by
+        <em><abbr title="Web Developer Frontend Master">SheriffKule</abbr></em> from XXIII century
+      </footer>
+    </div>
+
+    <div class="modal" id="modal">
+      <div class="modal-content">
+        <span class="close-btn" id="close-modal">&times;</span>
+        <h3 id="modal-title">Modal Title</h3>
+        <div id="modal-content">Modal content goes here</div>
+      </div>
     </div>
 
     <script src="/widgets_script/computerSpecsChecker.js"></script>

@@ -12,7 +12,7 @@
     --warning: #f0ad4e;
     --danger: #dc3545;
     --border-radius: 8px;
-    --box-shadow: 0 4px 8px rgb(0 0 0 / 0.15);
+    --box-shadow: 0 4px 8px rgb(0 0 0 / 0.25);
     --transition: all 0.3s ease
 }
 
@@ -78,4 +78,50 @@ body {
     @media (width <= 768px) {
         grid-template-columns: 1fr;
     }
+}
+
+.specs-card, .performance-card {
+    background-color: var(--light);
+    border-radius: var(--border-radius);
+    padding: 25px;
+    box-shadow: var(--box-shadow),
+    inset var(--box-shadow);
+    transition: var(--transition);
+
+    &:hover {
+        transform: translateY(-5px);
+    }
+    h2 {
+        font-size: 1.4rem;
+        margin-bottom: 20px;
+        color: var(--primary-dark);
+        display: flex;
+        align-items: center;
+        gap: 10px;
+
+        i {
+            color: var(--primary);
+        }
+    }
+}
+
+.specs-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+
+    @media (width <= 480px) {
+        grid-template-columns: 1fr;
+    }
+}
+
+.spec-item {
+    margin-bottom: 10px;
+}
+
+.spec-value {
+    font-weight: 500;
+    font-size: 1.125rem;
+    color: var(--dark);
+    word-break: break-word;
 }
