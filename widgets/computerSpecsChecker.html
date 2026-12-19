@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Computer Specs Checker</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/all.min.css" />
+    <link rel="stylesheet" href="/widgets_style/computerSpecsChecker.css" />
+  </head>
+  <body>
+    <div class="container">
+      <header class="app-header">
+        <div class="logo">
+          <i class="fas fa-laptop"></i>
+          <h1>Computer Specs Checker</h1>
+        </div>
+        <p class="subtitle">Analyze your system and compare with recommended requirements.</p>
+      </header>
+
+      <main>
+        <section class="specs-section">
+          <article class="specs-card">
+            <h2><i class="fas fa-microchip"></i> Your System Specifications</h2>
+            <div class="specs-grid">
+              <fieldset class="spec-item">
+                <div class="spec-label">Operating System</div>
+                <div class="spec-value" id="os">Detecting...</div>
+              </fieldset>
+              \
+              <fieldset class="spec-item">
+                <div class="spec-label">CPU Cores</div>
+                <div class="spec-value" id="cpu-cores">Detecting...</div>
+              </fieldset>
+              <fieldset class="spec-item">
+                <div class="spec-label">CPU Architecture</div>
+                <div class="spec-value" id="cpu-arch">Detecting...</div>
+              </fieldset>
+              <fieldset class="spec-item">
+                <div class="spec-label">Memory (RAM)</div>
+                <div class="spec-value" id="ram">Detecting...</div>
+              </fieldset>
+              <fieldset class="spec-item">
+                <div class="spec-label">Screen Resolution</div>
+                <div class="spec-value" id="resolution">Detecting...</div>
+              </fieldset>
+              <fieldset class="spec-item">
+                <div class="spec-label">Browser</div>
+                <div class="spec-value" id="browser">Detecting...</div>
+              </fieldset>
+              <fieldset class="spec-item">
+                <div class="spec-label">Online Status</div>
+                <div class="spec-value" id="online-status">Detecting...</div>
+              </fieldset>
+              <fieldset class="spec-item">
+                <div class="spec-label">Battery Status</div>
+                <div class="spec-value" id="battery">Detecting...</div>
+              </fieldset>
+            </div>
+            <button class="btn refresh-btn" id="refresh-btn">
+              <i class="fas fa-sync-alt"></i> Refresh Data
+            </button>
+          </article>
+
+          <article class="performance-card">
+            <h2><i class="fas fa-tachometer-alt"></i> Performance Test</h2>
+            <fieldset class="performance-meter">
+              <div class="meter-labels">
+                <span>Low</span>
+                <span>Medium</span>
+                <span>High</span>
+              </div>
+              <div class="meter-bar">
+                <div class="meter-fill" id="performance-meter"></div>
+              </div>
+            </fieldset>
+            <button class="btn primary-btn" id="run-test-btn">
+              <i class="fas fa-play"></i> Run Performance Test
+            </button>
+            <fieldset class="test-results" id="test-results">
+              <div class="result-item">
+                <span>CPU Score:</span>
+                <span id="cpu-score">---</span>
+              </div>
+              <div class="result-item">
+                <span>RAM Score:</span>
+                <span id="ram-score">---</span>
+              </div>
+              <div class="result-item">
+                <span>Overall Score:</span>
+                <span id="ovarall-score">---</span>
+              </div>
+            </fieldset>
+          </article>
+        </section>
+
+        <section class="comparison-section">
+          <h2><i class="fas fa-tasks"></i> Compare With Recommended Specs</h2>
+        </section>
+      </main>
+    </div>
+
+    <script src="/widgets_script/computerSpecsChecker.js"></script>
+  </body>
+</html>
