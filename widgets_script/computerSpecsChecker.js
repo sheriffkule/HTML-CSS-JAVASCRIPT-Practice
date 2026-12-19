@@ -202,7 +202,7 @@ document.addEventListener('DOMContentLoaded', function () {
     if ('getBattery' in navigator) {
       navigator.getBattery().then(function (battery) {
         const batteryLevel = Math.round(battery.level * 100);
-        let batteryText = `${batteryLevel}`;
+        let batteryText = `${batteryLevel}%`;
 
         if (battery.charging) {
           batteryText += ' (Charging)';
@@ -224,5 +224,34 @@ document.addEventListener('DOMContentLoaded', function () {
     } else {
       document.getElementById('battery').textContent = 'No supported';
     }
+  }
+
+  // Run performance test
+  function runPerformanceTest() {
+    performanceTestRunning = true;
+    const runTestBtn = document.getElementById('run-test-btn');
+    runTestBtn.textContent = '<div class="spinner"></div> Running Test...';
+    runTestBtn.disabled = true;
+
+    testStartTime = performance.now();
+
+    // CPU test - calculate primes
+    const cpuScore = calculateCPUScore();
+    const ramScore = calculateRAMScore();
+    const overallScore = Math.round((cpuScore + ramScore) / 2);
+
+    document.getElementById('cpu-score').textContent = cpuScore;
+    document.getElementById('ram-score').textContent = ramScore;
+    document.getElementById('overall-score').textContent = overallScore;
+
+    // Update performance meter
+    const meterFill = document.getElementById('performance-meter');
+    const fillPercentage = Math.min(100, Math.max(0, overallScore));
+    meterFill.style.width = `${fillPercentage}%`;
+
+    // Reset button
+    runTestBtn.innerHTML = '<i class="fas fa-play"></i> Run Performance Test';
+    runTestBtn.disabled = false;
+    performanceTestRunning = false;
   }
 });
