@@ -236,22 +236,170 @@ document.addEventListener('DOMContentLoaded', function () {
     testStartTime = performance.now();
 
     // CPU test - calculate primes
-    const cpuScore = calculateCPUScore();
-    const ramScore = calculateRAMScore();
-    const overallScore = Math.round((cpuScore + ramScore) / 2);
+    setTimeout(() => {
+      const cpuScore = calculateCPUScore();
+      const ramScore = calculateRAMScore();
+      const overallScore = Math.round((cpuScore + ramScore) / 2);
 
-    document.getElementById('cpu-score').textContent = cpuScore;
-    document.getElementById('ram-score').textContent = ramScore;
-    document.getElementById('overall-score').textContent = overallScore;
+      document.getElementById('cpu-score').textContent = cpuScore;
+      document.getElementById('ram-score').textContent = ramScore;
+      document.getElementById('overall-score').textContent = overallScore;
 
-    // Update performance meter
-    const meterFill = document.getElementById('performance-meter');
-    const fillPercentage = Math.min(100, Math.max(0, overallScore));
-    meterFill.style.width = `${fillPercentage}%`;
+      // Update performance meter
+      const meterFill = document.getElementById('performance-meter');
+      const fillPercentage = Math.min(100, Math.max(0, overallScore));
+      meterFill.style.width = `${fillPercentage}%`;
 
-    // Reset button
-    runTestBtn.innerHTML = '<i class="fas fa-play"></i> Run Performance Test';
-    runTestBtn.disabled = false;
-    performanceTestRunning = false;
+      // Reset button
+      runTestBtn.innerHTML = '<i class="fas fa-play"></i> Run Performance Test';
+      runTestBtn.disabled = false;
+      performanceTestRunning = false;
+
+      // Show results modal
+      showModal(
+        'Performance Test Results'`Your system achieved and overall score of ${overallScore}/100.
+        <br><br>
+        <strong>CPU Score:</strong> ${cpuScore}/100
+        <br>
+        <strong>RAM Score:</strong> ${ramScore}/100
+        <br><br>
+        ${getPerformanceFeedback(overallScore)}`,
+      );
+    }, 2000);
+  }
+
+  // Calculate CPU score (simulated)
+  function calculateCPUScore() {
+    const cores = parseInt(document.getElementById('cpu-cores').textContent) || 2;
+    const testDuration = performance.now() - testStartTime;
+
+    // Simulate CPU intensive task
+    let primes = 0;
+    const max = 100000;
+    for (let i = 1; i <= max; i++) {
+      let isPrime = true;
+      for (let j = 2; j < i; j++) {
+        if (i % j === 0) {
+          isPrime = false;
+          break;
+        }
+      }
+      if (isPrime) primes++;
+    }
+
+    // Score based on cores and test duration
+    const baseScore = Math.min(100, cores * 15 + Math.random() * 10);
+    const durationFactor = Math.max(0.5, Math.min(1.5, 2000 / testDuration));
+
+    return Math.round(baseScore * durationFactor);
+  }
+
+  // Calculate RAM score (simulated
+  function calculateRAMScore() {
+    const ramText = document.getElementById('ram').textContent;
+    let ramGB = 4; // Default estimate
+
+    if (ramText.includes('16GB')) {
+      ramGB = 16;
+    } else if (ramText.includes('8GB')) {
+      ramGB = 8;
+    } else if (ramText.includes('4GB')) {
+      ramGB = 4;
+    } else if (ramText.includes('32GB')) {
+      ramGB = 32;
+    }
+
+    // Score based on RAM amount
+    const baseScore = Math.min(100, ramGB * 6 + Math.random() * 10);
+    return Math.round(baseScore);
+  }
+
+  // Get performance feedback based on score
+  function getPerformanceFeedback(score) {
+    if (score >= 80) {
+      return 'Excellent! Your system performs very well. It should handle most tasks with ease.';
+    } else if (score >= 60) {
+      return 'Good performance. Your system handles most tasks efficiently.';
+    } else if (score >= 40) {
+      return 'Fair performance. Consider upgrading for better experience.';
+    } else {
+      return 'Poor performance. Your system may struggle with demanding tasks.';
+    }
+  }
+
+  // Compare with recommended specs
+  function compareWithRecommended(usage) {
+    const specs = recommendedSpecs[usage];
+    const yourCores = parseInt(document.getElementById('cpu-cores').textContent) || 2;
+    const yourRamText = document.getElementById('ram').textContent;
+    let yourRamGB = 4;
+
+    if (yourRamText.includes('16GB')) {
+      yourRamGB = 16;
+    } else if (yourRamText.includes('8GB')) {
+      yourRamGB = 8;
+    } else if (yourRamText.includes('4GB')) {
+      yourRamGB = 4;
+    } else if (yourRamText.includes('32GB')) {
+      yourRamGB = 32;
+    }
+
+    // Parse recommended CPU cores (simplified)
+    let recommendedCores = 2;
+    if (specs.cpu.includes('Dual-core')) recommendedCores = 2;
+    else if (specs.cpu.includes('Quad-core')) recommendedCores = 4;
+    else if (specs.cpu.includes('Hexa-core')) recommendedCores = 6;
+    else if (specs.cpu.includes('Octa-core')) recommendedCores = 8;
+
+    // Parse recommended RAM
+    let recommendedRamMin = 4;
+    const ramMatch = specs.ram.match(/\d+/);
+    if (ramMatch) recommendedRamMin = parseInt(ramMatch[0]);
+
+    // Create comparison HTML
+    let html = `
+      <h3>${specs.name}</h3>
+      <p class="recommended-notes">${specs.notes}</p>
+      <div class="comparison-item">
+        <div class="comparison-label">CPU Cores</div>
+        <div class="comparison-value">
+          <span class="your-value">${yourCores} cores</span>
+          <span class="recommended-value">Recommended: ${specs.cpu}</span>
+          ${getComparisonIcon(yourCores, recommendedCores)}
+        </div>
+      </div>
+      <div class="comparison-item">
+        <div class="comparison-label">RAM</div>
+        <div class="comparison-value">
+          <span class="your-value">${yourRamGB}</span>
+          <span class="recommended-value">Recommended: ${specs.ram}</span>
+          ${getComparisonIcon(yourRamGB, recommendedRamMin)}
+        </div>
+      </div>
+      <div class="comparison-summary">
+        <p>
+          <strong>Summary:</strong> ${getComparisonSummary(
+            yourCores,
+            yourRamGB,
+            recommendedCores,
+            recommendedRamMin,
+            specs.name,
+          )}
+        </p>
+      </div>
+    `;
+
+    document.getElementById('comparison-results').innerHTML = html;
+  }
+
+  // Get comparison icon based on your value vs recommended
+  function getComparisonIcon(yourValue, recommendedValue) {
+    if (yourValue >= recommendedValue) {
+      return '<i class="fas fa-check-circle status-icon status-good"></i>';
+    } else if (yourValue >= recommendedValue * 0.7) {
+      return '<i class="fas fa-exclamation-circle status -warning"></i>';
+    } else {
+      return '<i class="fas fa-times-circle status-icon status-bad"></i>';
+    }
   }
 });
