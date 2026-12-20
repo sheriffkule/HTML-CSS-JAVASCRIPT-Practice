@@ -1,6 +1,9 @@
 document.addEventListener('DOMContentLoaded', function () {
   // Set current year in footer
-  document.getElementById('year').textContent = new Date().getFullYear();
+  const yearElement = document.getElementById('year');
+  const currentYear = new Date();
+  yearElement.textContent = currentYear.getFullYear();
+  yearElement.setAttribute('datetime', String(currentYear.getFullYear()));
 
   // Detect and display system specifications
   detectSystemSpecs();
@@ -58,7 +61,7 @@ document.addEventListener('DOMContentLoaded', function () {
         'If your system is slow when multitasking, adding more RAM can significantly improve performance.',
     },
     {
-      title: 'Usa an SSD',
+      title: 'Use an SSD',
       icon: 'fa-hdd',
       content:
         'Replacing a traditional hard drive with an SSD can dramatically improve system responsiveness and boot times.',
@@ -121,7 +124,11 @@ document.addEventListener('DOMContentLoaded', function () {
     const os = navigator.userAgent;
     let osName = 'Unknown OS';
 
-    if (os.includes('Windows')) {
+    if (os.includes('Android')) {
+      osName = 'Android';
+    } else if (/iPhone|iPad|iPod/.test(os)) {
+      osName = 'iOS';
+    } else if (os.includes('Windows')) {
       osName = 'Windows';
       if (os.includes('Windows NT 10')) osName += ' 10/11';
       else if (os.includes('Windows NT 6.3')) osName += ' 8.1';
@@ -131,10 +138,6 @@ document.addEventListener('DOMContentLoaded', function () {
       osName = 'macOS';
     } else if (os.includes('Linux')) {
       osName = 'Linux';
-    } else if (os.includes('Android')) {
-      osName = 'Android';
-    } else if (os.includes('iOS')) {
-      osName = 'iOS';
     }
 
     document.getElementById('os').textContent = osName;
@@ -149,7 +152,8 @@ document.addEventListener('DOMContentLoaded', function () {
       navigator.userAgent.includes('Win64') ||
       navigator.userAgent.includes('Linux x86_64') ||
       navigator.userAgent.includes('Macintosh; Intel Mac OS X') ||
-      navigator.userAgent.includes('WOW64')
+      navigator.userAgent.includes('WOW64') ||
+      navigator.userAgent.includes('arm64')
     ) {
       cpuArch = '64-bit';
     } else if (navigator.userAgent.includes('Win32') || navigator.userAgent.includes('Linux i686')) {
@@ -160,7 +164,9 @@ document.addEventListener('DOMContentLoaded', function () {
     // Memory (approximation - not directly available in browsers)
     // This is just a rough estimate based on device type
     let ramEstimate = 'Unknown';
-    if (os.includes('Windows')) {
+    if (typeof navigator.deviceMemory === 'number') {
+      ramEstimate = `${navigator.deviceMemory}GB+ (estimated)`;
+    } else if (os.includes('Windows')) {
       ramEstimate = '8GB+ (estimated)';
     } else if (os.includes('Mac')) {
       ramEstimate = '8GB+ (estimated)';
@@ -170,24 +176,24 @@ document.addEventListener('DOMContentLoaded', function () {
     document.getElementById('ram').textContent = ramEstimate;
 
     // Screen Resolution
-    const width = window.screen.width * window.devicePixelRatio;
-    const height = window.screen.height * window.devicePixelRatio;
+    const width = window.screen.width;
+    const height = window.screen.height;
     document.getElementById('resolution').textContent = `${width} x ${height}`;
 
     // Browser
     const userAgent = navigator.userAgent;
     let browserName = 'Unknown Browser';
 
-    if (userAgent.includes('Firefox/')) {
+    if (userAgent.includes('Firefox/') || userAgent.includes('FxiOS/')) {
       browserName = 'Firefox';
+    } else if (userAgent.includes('OPR/') || userAgent.includes('Opera/')) {
+      browserName = 'Opera';
     } else if (userAgent.includes('Edg/')) {
       browserName = 'Microsoft Edge';
-    } else if (userAgent.includes('Chrome/')) {
+    } else if (userAgent.includes('Chrome/') || userAgent.includes('CriOS/')) {
       browserName = 'Google Chrome';
     } else if (userAgent.includes('Safari/')) {
       browserName = 'Safari';
-    } else if (userAgent.includes('Opera/') || userAgent.includes('OPR/')) {
-      browserName = 'Opera';
     }
     document.getElementById('browser').textContent = browserName;
 
@@ -220,9 +226,11 @@ document.addEventListener('DOMContentLoaded', function () {
         } else {
           document.getElementById('battery').style.color = 'var(--danger)';
         }
+      }).catch(function () {
+        document.getElementById('battery').textContent = 'Not supported';
       });
     } else {
-      document.getElementById('battery').textContent = 'No supported';
+      document.getElementById('battery').textContent = 'Not supported';
     }
   }
 
@@ -230,7 +238,7 @@ document.addEventListener('DOMContentLoaded', function () {
   function runPerformanceTest() {
     performanceTestRunning = true;
     const runTestBtn = document.getElementById('run-test-btn');
-    runTestBtn.textContent = '<div class="spinner"></div> Running Test...';
+    runTestBtn.innerHTML = '<div class="spinner"></div> Running Test...';
     runTestBtn.disabled = true;
 
     testStartTime = performance.now();
@@ -257,13 +265,14 @@ document.addEventListener('DOMContentLoaded', function () {
 
       // Show results modal
       showModal(
-        'Performance Test Results'`Your system achieved and overall score of ${overallScore}/100.
-        <br><br>
-        <strong>CPU Score:</strong> ${cpuScore}/100
-        <br>
-        <strong>RAM Score:</strong> ${ramScore}/100
-        <br><br>
-        ${getPerformanceFeedback(overallScore)}`,
+        'Performance Test Results',
+        `Your system achieved an overall score of ${overallScore}/100.
+          <br><br>
+          <strong>CPU Score:</strong> ${cpuScore}/100
+          <br>
+          <strong>RAM Score:</strong> ${ramScore}/100
+          <br><br>
+          ${getPerformanceFeedback(overallScore)}`,
       );
     }, 2000);
   }
@@ -275,7 +284,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     // Simulate CPU intensive task
     let primes = 0;
-    const max = 100000;
+    const max = 10000;
     for (let i = 1; i <= max; i++) {
       let isPrime = true;
       for (let j = 2; j < i; j++) {
@@ -291,10 +300,10 @@ document.addEventListener('DOMContentLoaded', function () {
     const baseScore = Math.min(100, cores * 15 + Math.random() * 10);
     const durationFactor = Math.max(0.5, Math.min(1.5, 2000 / testDuration));
 
-    return Math.round(baseScore * durationFactor);
+    return Math.min(100, Math.round(baseScore * durationFactor));
   }
 
-  // Calculate RAM score (simulated
+  // Calculate RAM score (simulated)
   function calculateRAMScore() {
     const ramText = document.getElementById('ram').textContent;
     let ramGB = 4; // Default estimate
@@ -397,9 +406,73 @@ document.addEventListener('DOMContentLoaded', function () {
     if (yourValue >= recommendedValue) {
       return '<i class="fas fa-check-circle status-icon status-good"></i>';
     } else if (yourValue >= recommendedValue * 0.7) {
-      return '<i class="fas fa-exclamation-circle status -warning"></i>';
+      return '<i class="fas fa-exclamation-circle status-icon status-warning"></i>';
     } else {
       return '<i class="fas fa-times-circle status-icon status-bad"></i>';
     }
   }
+
+  // Get comparison summary
+  function getComparisonSummary(yourCores, yourRam, recCores, recRam, usageName) {
+    const coreDiff = yourCores - recCores;
+    const ramDiff = yourRam - recRam;
+
+    if (coreDiff >= 0 && ramDiff >= 0) {
+      return `Your system meets or exceeds the recommended requirements for ${usageName}`;
+    } else if (coreDiff >= -1 && ramDiff >= -2) {
+      return `Your system is close to the recommended requirements for ${usageName} and should perform adequately.`;
+    } else {
+      return `Your system is below the recommended requirements for ${usageName}. You may experience performance issues.`;
+    }
+  }
+
+  // Display optimization tips
+  function displayOptimizationTips() {
+    const tipsContainer = document.getElementById('tips-container');
+    tipsContainer.innerHTML = '';
+
+    optimizationTips.forEach((tip) => {
+      const tipElement = document.createElement('div');
+      tipElement.className = 'tip-card';
+      tipElement.innerHTML = `
+        <h3><i class="fas ${tip.icon}"></i> ${tip.title}</h3>
+        <p>${tip.content}</p>
+      `;
+      tipsContainer.appendChild(tipElement);
+    });
+  }
+
+  // Show modal
+  function showModal(title, content) {
+    document.getElementById('modal-title').textContent = title;
+    document.getElementById('modal-content').innerHTML = content;
+    document.getElementById('modal').style.display = 'flex';
+  }
+
+  // Close modal
+  function closeModal() {
+    document.getElementById('modal').style.display = 'none';
+  }
+
+  function updateOnlineStatus() {
+    const statusElement = document.getElementById('online-status');
+    statusElement.textContent = navigator.onLine ? 'Online' : 'Offline';
+    statusElement.style.color = navigator.onLine ? 'var(--success)' : 'var(--danger)';
+  }
+
+  window.addEventListener('online', updateOnlineStatus);
+  window.addEventListener('offline', updateOnlineStatus);
+
+  // Close modal when clicking outside
+  window.addEventListener('click', function (event) {
+    if (event.target === document.getElementById('modal')) {
+      closeModal();
+    }
+  });
+
+  window.addEventListener('keydown', function (event) {
+    if (event.key === 'Escape') {
+      closeModal();
+    }
+  });
 });
