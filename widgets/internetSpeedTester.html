@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Internet Speed Tester</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/all.min.css" />
+    <link rel="stylesheet" href="/widgets_style/internetSpeedTester.css" />
+  </head>
+  <body data-theme="dark">
+    <div class="container">
+      <header>
+        <div class="logo">
+          <i class="fas fa-tachometer-alt"></i>
+          <h1>Internet Speed Tester</h1>
+        </div>
+        <button class="theme-toggle" id="themeToggle" title="Dark/Light Mode">
+          <i class="fas fa-moon"></i>
+        </button>
+      </header>
+
+      <main class="main-content">
+        <section class="card speed-test-card">
+          <h2>Speed Test</h2>
+          <article class="progress-container">
+            <fieldset class="progress-bar">
+              <div class="progress" id="progressBar"></div>
+            </fieldset>
+            <fieldset class="progress-labels">
+              <span>0 Mbps</span>
+              <span id="maxSpeedLabel">100 Mbps</span>
+            </fieldset>
+          </article>
+
+          <article class="test-results">
+            <fieldset class="result-box">
+              <h3>Download Speed</h3>
+              <div class="result-value" id="downloadSpeed">---</div>
+              <div class="result-unit">Mbps</div>
+            </fieldset>
+            <fieldset class="result-box">
+              <h3>Upload Speed</h3>
+              <div class="result-value" id="uploadSpeed">---</div>
+              <div class="result-unit">Mbps</div>
+            </fieldset>
+            <fieldset class="result-box">
+              <h3>Ping</h3>
+              <div class="result-value" id="pingValue">---</div>
+              <div class="result-unit">ms</div>
+            </fieldset>
+            <fieldset class="result-box">
+              <h3>Jitter</h3>
+              <div class="result-value" id="jitterValue">---</div>
+              <div class="result-unit">ms</div>
+            </fieldset>
+          </article>
+
+          <article class="connection-status">
+            <div class="status-indicator" id="statusIndicator"></div>
+            <span id="connectionStatus">Checking connection...</span>
+          </article>
+
+          <article style="margin-top: 30px; display: flex; gap: 15px; flex-wrap: wrap">
+            <button class="btn" id="startTestBtn"><i class="fas fa-play"></i> Start Test</button>
+            <button class="btn btn-secondary" id="shareResultsBtn" disabled>
+              <i class="fas fa-share-alt"></i> Share Results
+            </button>
+            <button class="btn" id="saveResultsBtn" disabled><i class="fas fa-save"></i> Save Results</button>
+          </article>
+        </section>
+
+        <section class="card history-card">
+          <h2>Test History</h2>
+          <article class="chart-container">
+            <canvas id="speedChart"></canvas>
+          </article>
+          <article class="history-list" id="historyList">
+            <!-- History items will be added here dynamically -->
+            <p style="text-align: center; padding: 20px; opacity: 0.8">
+              No test history yet. Run a test to see results here.
+            </p>
+          </article>
+        </section>
+
+        <section class="card info-card">
+          <h2>Connection Information</h2>
+          <article class="info-grid">
+            <fieldset class="info-item">
+              <h3>IP Address</h3>
+              <p id="ipAddress">---</p>
+            </fieldset>
+            <fieldset class="info-item">
+              <h3>ISP</h3>
+              <p id="ispInfo">---</p>
+            </fieldset>
+            <fieldset class="info-item">
+              <h3>Location</h3>
+              <p id="locationInfo">---</p>
+            </fieldset>
+            <fieldset class="info-item">
+              <h3>Server</h3>
+              <p id="serverInfo">---</p>
+            </fieldset>
+          </article>
+        </section>
+      </main>
+
+      <footer class="footer__copy">
+        © <time datetime="" id="year"></time> Made width <span>♥</span> by
+        <em><abbr title="Web Developer Frontend Master">SheriffKule</abbr></em> from XXIII century
+      </footer>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="/widgets_script/internetSpeedTester.js"></script>
+  </body>
+</html>
