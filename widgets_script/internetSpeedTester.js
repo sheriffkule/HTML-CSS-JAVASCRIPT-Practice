@@ -107,3 +107,106 @@ themeToggle.addEventListener('click', () => {
   updateChartColors();
 });
 
+// Check connection status
+function checkConnection() {
+  connectionStatus.textContent = 'Checking connection...';
+  statusIndicator.className = 'status-indicator';
+
+  // Simulate connection check
+  setTimeout(() => {
+    if (Math.random() > 0.3) {
+      connectionStatus.classList.add('online');
+      statusIndicator.textContent = "You're online. Ready to test";
+    } else {
+      statusIndicator.classList.add('offline');
+      connectionStatus.textContent = "Your're offline. Please check your connection";
+    }
+  }, 1500);
+}
+
+// Fetch IP and location information
+async function fetchNetworkInfo() {
+  try {
+    // Simulate response
+    const mockData = {
+      ip: '192.168.' + Math.floor(Math.random() * 255) + '.' + Math.floor(Math.random() * 255),
+      isp: ['Comcast', 'Verizon', 'AT&T', 'Spectrum', 'Google Fiber'][Math.floor(Math.random() * 5)],
+      city: ['New York', 'Los Angeles', 'Chicago', 'Houston', 'Phoenix'][Math.floor(Math.random() * 5)],
+      region: ['NY', 'CA', 'IL', 'TX', 'AZ'][Math.floor(Math.random() * 5)],
+      country: 'US',
+    };
+
+    ipAddress.textContent = mockData.ip;
+    ispInfo.textContent = mockData.isp;
+    locationInfo.textContent = `${mockData.city}, ${mockData.region}, ${mockData.country}`;
+    serverInfo.textContent = `${mockData.isp} - ${mockData.city}`;
+  } catch (error) {
+    console.error('Error fetching network info:', error);
+    ipAddress.textContent = 'Unable to fetch IP';
+    ispInfo.textContent = 'Unable to fetch ISP';
+    locationInfo.textContent = 'Unable to fetch location';
+  }
+}
+
+// Speed test simulation
+async function runSpeedTest() {
+  startTestBtn.disabled = true;
+  startTestBtn.textContent = '<i class="fas fa-spinner fa-spin"></i> Testing...';
+  startTestBtn.classList.add('testing');
+
+  // Reset values
+  downloadSpeed.textContent = '---';
+  uploadSpeed.textContent = '---';
+  pingValue.textContent = '---';
+  jitterValue.textContent = '---';
+  progressBar.style.width = '0%';
+
+  // Simulate ping test
+  const ping = Math.floor(Math.random() * 50) + 5;
+  const jitter = Math.floor(Math.random() * 10) + 1;
+
+  await new Promise((resolve) => setTimeout(resolve, 1000));
+  pingValue.textContent = ping;
+  jitterValue.textContent = jitter;
+
+  // Simulate download test
+  const maxDownload = Math.floor(Math.random() * 300) + 50;
+  maxSpeedLabel.textContent = `Max Download: ${maxDownload} Mbps`;
+
+  let downloadProgress = 0;
+  const downloadInterval = setInterval(() => {
+    downloadProgress += Math.floor(Math.random() * 10) + 5;
+    if (downloadProgress >= 100) {
+      downloadProgress = 100;
+    }
+    progressBar.style.width = `${downloadProgress}%`;
+    const currentSpeed = Math.floor(downloadProgress / 100) * maxDownload;
+    downloadSpeed.textContent = `${currentSpeed} Mbps`;
+
+    if (downloadProgress === 100) {
+      clearInterval(downloadInterval);
+      simulateUploadTest();
+    }
+  }, 200);
+}
+
+function simulateUploadTest() {
+  const maxUpload = Math.floor(parseInt(downloadSpeed.textContent) * 0.3 + Math.random() * 10);
+
+  let uploadProgress = 0;
+  const uploadInterval = setInterval(() => {
+    uploadProgress += Math.floor(Math.random() * 10) + 5;
+    if (uploadProgress >= 100) {
+      uploadProgress = 100;
+    }
+
+    progressBar.style.width = `${100 + uploadProgress}%`;
+    const currentSpeed = Math.floor(uploadProgress / 100) * maxUpload;
+    uploadSpeed.textContent = `${currentSpeed} Mbps`;
+
+    if (uploadProgress === 100) {
+      clearInterval(uploadInterval);
+      completeSpeedTest();
+    }
+  }, 200);
+}

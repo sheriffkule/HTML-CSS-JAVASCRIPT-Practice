@@ -15,7 +15,7 @@
     --accent: #3f37c9;
     --text: #f1f2fa;
     --bg: #121212;
-    --card: #2e2e2e;
+    --card: #212121;
     --shadow: 0 4px 8px rgb(255 255 255 / 0.15);
 }
 
@@ -55,6 +55,7 @@ header {
     i {
         color: var(--primary);
         font-size: 2rem;
+        animation: wave 3s cubic-bezier(0.755, 0.05, 0.855, 0.06) infinite;
     }
     h1 {
         font-size: 1.8rem;
@@ -63,6 +64,15 @@ header {
         background-clip: text;
         -webkit-background-clip: text;
         color: transparent;
+    }
+}
+
+@keyframes wave {
+    25% {
+        transform: rotate(45deg);
+    }
+    75% {
+        transform: rotate(-45deg);
     }
 }
 
@@ -78,6 +88,10 @@ header {
         transform: scale(1.1);
         filter: drop-shadow(0 0 8px var(--text));
     }
+}
+
+fieldset {
+    border: none;
 }
 
 .main-content {
@@ -106,4 +120,77 @@ header {
     grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
     gap: 20px;
     margin-top: 20px;
+}
+
+.result-box {
+    text-align: center;
+    padding: 20px;
+    border-radius: var(--border-radius);
+    background-color: rgb(67 97 238 / 0.1);
+    border: 2px solid rgb(67 97 238 / 0.3);
+
+    h3 {
+        font-size: 1rem;
+        margin-bottom: 10px;
+        color: var(--primary);
+    }
+}
+
+.result-value {
+    font-size: 2rem;
+    font-weight: 700;
+    margin-bottom: 5px;
+}
+
+.result-unit {
+    font-size: 1rem;
+    color: var(--text);
+    opacity: 0.8;
+}
+
+.progress-container {
+    margin-block: 30px;
+}
+
+.progress-bar {
+    height: 10px;
+    background-color: #e9ecef;
+    border-radius: 5px;
+    overflow: hidden;
+    margin-bottom: 10px;
+}
+
+.progress {
+    height: 100%;
+    background: linear-gradient(to right, var(--primary), var(--secondary));
+    border-radius: 5px;
+    width: 10%;
+    transition: width 0.5s ease-in;
+}
+
+.btn {
+    background-color: var(--primary);
+    color: white;
+    border: none;
+    padding: 12px 24px;
+    border-radius: var(--border-radius);
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+
+    &:hover {
+        background-color: var(--secondary);
+        transform: translateY(-2px) scaleY(1.1);
+        box-shadow: var(--shadow);
+    }
+    &:active {
+        transform: translateY(0) scaleY(1);
+    }
+    i {
+        font-size: 1.125rem;
+    }
 }
