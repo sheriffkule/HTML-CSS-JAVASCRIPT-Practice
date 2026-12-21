@@ -51,4 +51,59 @@ header {
     display: flex;
     align-items: center;
     gap: 10px;
+
+    i {
+        color: var(--primary);
+        font-size: 2rem;
+    }
+    h1 {
+        font-size: 1.8rem;
+        font-weight: 700;
+        background: linear-gradient(45deg, var(--primary), var(--accent));
+        background-clip: text;
+        -webkit-background-clip: text;
+        color: transparent;
+    }
+}
+
+.theme-toggle {
+    background: none;
+    border: none;
+    color: var(--text);
+    font-size: 1.5rem;
+    cursor: pointer;
+    transition: 0.25s ease-out;
+
+    &:hover {
+        transform: scale(1.1);
+        filter: drop-shadow(0 0 8px var(--text));
+    }
+}
+
+.main-content {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 30px;
+
+    @media (width <= 768px) {
+        grid-template-columns: 1fr;
+    }
+}
+
+.card {
+    background-color: var(--card);
+    border-radius: var(--border-radius);
+    padding: 25px;
+    box-shadow: var(--shadow);
+}
+
+.speed-test-card {
+    grid-column: 1 / -1;
+}
+
+.test-results {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 20px;
+    margin-top: 20px;
 }
