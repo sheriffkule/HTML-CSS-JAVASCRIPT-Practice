@@ -4,7 +4,7 @@
     --accent: #4cc9f0;
     --text: #2b2d42;
     --bg: #f1f2fa;
-    --card: #c0c0c0;
+    --card: #cfcfcf;
     --gray: #6c757d;
     --shadow: 0 4px 8px rgb(0 0 0 / 0.15);
     --border-radius: 12px;
@@ -33,12 +33,14 @@ body {
     line-height: 1.5;
     padding: 20px;
     min-height: 100dvh;
+    transition: all 0.4s;
 }
 
 .container {
     max-width: 1200px;
     margin: 0 auto;
     padding: 20px;
+    transition: all 0.4s;
 }
 
 header {
@@ -203,6 +205,22 @@ fieldset {
 
     &:hover {
         background-color: rgb(67 97 238 / 0.1);
+    }
+}
+
+:is(.history-card, .speed-test-card, .info-card) {
+    animation: fadeIn 0.7s cubic-bezier(0.47, 0, 0.745, 0.715) both;
+    animation-delay: calc(0.5s * sibling-index());
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(50px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
     }
 }
 

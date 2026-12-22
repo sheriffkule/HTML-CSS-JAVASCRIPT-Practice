@@ -17,19 +17,58 @@ const serverInfo = document.getElementById('serverInfo');
 const statusIndicator = document.getElementById('statusIndicator');
 const connectionStatus = document.getElementById('connectionStatus');
 
+const themeStorageKey = 'internetSpeedTesterTheme';
+const historyStorageKey = 'internetSpeedTesterHistory';
+const savedTheme = localStorage.getItem(themeStorageKey);
+if (savedTheme === 'light' || savedTheme === 'dark') {
+  document.body.dataset.theme = savedTheme;
+}
+
+function loadTestHistory() {
+  const savedHistory = localStorage.getItem(historyStorageKey);
+  if (!savedHistory) return [];
+
+  try {
+    const history = JSON.parse(savedHistory);
+    if (!Array.isArray(history)) {
+      throw new TypeError('Saved speed test history must be an array');
+    }
+
+    return history
+      .filter(
+        (test) =>
+          test &&
+          typeof test.timestamp === 'string' &&
+          !Number.isNaN(Date.parse(test.timestamp)) &&
+          Number.isFinite(test.download) &&
+          Number.isFinite(test.upload) &&
+          Number.isFinite(test.ping) &&
+          Number.isFinite(test.jitter),
+      )
+      .slice(0, 10);
+  } catch (error) {
+    console.error('Error loading speed test history:', error);
+    return [];
+  }
+}
+
+let testHistory = loadTestHistory();
+
 // Helper function to get CSS variables
 const getCssVar = (name) => getComputedStyle(document.body).getPropertyValue(name).trim();
 
 // Chart initialization
+const ctx = document.getElementById('speedChart').getContext('2d');
 let speedChart = new Chart(ctx, {
   type: 'line',
   data: {
+    labels: [],
     datasets: [
       {
         label: 'Download (Mbps)',
         data: [],
         borderColor: '#4361ee',
-        backgroundColor: 'rgba(67, 97, 238 / 0.1)',
+        backgroundColor: 'rgba(67, 97, 238, 0.1)',
         tension: 0.4,
         fill: true,
       },
@@ -37,7 +76,7 @@ let speedChart = new Chart(ctx, {
         label: 'Upload (Mbps)',
         data: [],
         borderColor: '#4cc9f0',
-        backgroundColor: 'rgba(76, 201, 240 / 0.1)',
+        backgroundColor: 'rgba(76, 201, 240, 0.1)',
         tension: 0.4,
         fill: true,
       },
@@ -49,7 +88,7 @@ let speedChart = new Chart(ctx, {
     plugins: {
       legend: {
         labels: {
-          color: getCssVar('--text-color'),
+          color: getCssVar('--text'),
         },
       },
     },
@@ -64,7 +103,7 @@ let speedChart = new Chart(ctx, {
       },
       y: {
         grid: {
-          color: rgba(0, 0, 0, 0.1),
+          color: 'rgba(0, 0, 0, 0.1)',
         },
         ticks: {
           color: getCssVar('--text'),
@@ -77,32 +116,36 @@ let speedChart = new Chart(ctx, {
 // Update chart colors when theme changes
 function updateChartColors() {
   const textColor = getCssVar('--text');
-  const gridColor = 'rgba(0, 0, 0, 0.1)';
 
   speedChart.options.plugins.legend.labels.color = textColor;
   speedChart.options.scales.y.ticks.color = textColor;
   speedChart.options.scales.x.ticks.color = textColor;
+  speedChart.options.scales.y.grid.color =
+    document.body.dataset.theme === 'dark' ? 'rgba(255, 255, 255, 0.1)' : 'rgba(0, 0, 0, 0.1)';
+  speedChart.options.scales.x.grid.color =
+    document.body.dataset.theme === 'dark' ? 'rgba(255, 255, 255, 0.1)' : 'rgba(0, 0, 0, 0.1)';
 
   speedChart.update();
 }
 
+function updateThemeIcon() {
+  const icon = themeToggle.querySelector('i');
+  if (!icon) return;
+
+  icon.classList.toggle('fa-sun', document.body.dataset.theme === 'dark');
+  icon.classList.toggle('fa-moon', document.body.dataset.theme !== 'dark');
+}
+
+updateThemeIcon();
+updateChartColors();
+
 // Theme toggle functionality
 themeToggle.addEventListener('click', () => {
-  document.body.setAttribute(
-    'data-theme',
-    document.body.getAttribute('data-theme') === 'dark' ? 'light' : 'dark',
-  );
+  const theme = document.body.dataset.theme === 'dark' ? 'light' : 'dark';
+  document.body.dataset.theme = theme;
+  localStorage.setItem(themeStorageKey, theme);
 
-  // Update icon
-  const icon = themeToggle.querySelector('i');
-  if (document.body.getAttribute('data-theme') === 'dark') {
-    icon.classList.remove('fa-moon');
-    icon.classList.add('fa-sun');
-  } else {
-    icon.classList.remove('fa-sun');
-    icon.classList.add('fa-moon');
-  }
-
+  updateThemeIcon();
   // Update chart colors
   updateChartColors();
 });
@@ -112,17 +155,23 @@ function checkConnection() {
   connectionStatus.textContent = 'Checking connection...';
   statusIndicator.className = 'status-indicator';
 
-  // Simulate connection check
   setTimeout(() => {
-    if (Math.random() > 0.3) {
+    if (navigator.onLine) {
+      statusIndicator.classList.remove('offline');
+      connectionStatus.textContent = "You're online. Ready to test";
       connectionStatus.classList.add('online');
-      statusIndicator.textContent = "You're online. Ready to test";
+      connectionStatus.classList.remove('offline');
     } else {
       statusIndicator.classList.add('offline');
-      connectionStatus.textContent = "Your're offline. Please check your connection";
+      connectionStatus.textContent = "You're offline. Please check your connection";
+      connectionStatus.classList.add('offline');
+      connectionStatus.classList.remove('online');
     }
   }, 1500);
 }
+
+window.addEventListener('online', checkConnection);
+window.addEventListener('offline', checkConnection);
 
 // Fetch IP and location information
 async function fetchNetworkInfo() {
@@ -151,7 +200,7 @@ async function fetchNetworkInfo() {
 // Speed test simulation
 async function runSpeedTest() {
   startTestBtn.disabled = true;
-  startTestBtn.textContent = '<i class="fas fa-spinner fa-spin"></i> Testing...';
+  startTestBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Testing...';
   startTestBtn.classList.add('testing');
 
   // Reset values
@@ -180,7 +229,7 @@ async function runSpeedTest() {
       downloadProgress = 100;
     }
     progressBar.style.width = `${downloadProgress}%`;
-    const currentSpeed = Math.floor(downloadProgress / 100) * maxDownload;
+    const currentSpeed = Math.floor((downloadProgress / 100) * maxDownload);
     downloadSpeed.textContent = `${currentSpeed} Mbps`;
 
     if (downloadProgress === 100) {
@@ -192,6 +241,7 @@ async function runSpeedTest() {
 
 function simulateUploadTest() {
   const maxUpload = Math.floor(parseInt(downloadSpeed.textContent) * 0.3 + Math.random() * 10);
+  maxSpeedLabel.textContent = `Max Upload: ${maxUpload} Mbps`;
 
   let uploadProgress = 0;
   const uploadInterval = setInterval(() => {
@@ -200,8 +250,8 @@ function simulateUploadTest() {
       uploadProgress = 100;
     }
 
-    progressBar.style.width = `${100 + uploadProgress}%`;
-    const currentSpeed = Math.floor(uploadProgress / 100) * maxUpload;
+    progressBar.style.width = `${uploadProgress}%`;
+    const currentSpeed = Math.floor((uploadProgress / 100) * maxUpload);
     uploadSpeed.textContent = `${currentSpeed} Mbps`;
 
     if (uploadProgress === 100) {
@@ -210,3 +260,136 @@ function simulateUploadTest() {
     }
   }, 200);
 }
+
+function completeSpeedTest() {
+  startTestBtn.innerHTML = '<i class="fas fa-play"></i> Test Again';
+  startTestBtn.disabled = false;
+  startTestBtn.classList.remove('testing');
+  shareResultsBtn.disabled = false;
+  saveResultsBtn.disabled = false;
+
+  // Save to history
+  saveTestToHistory();
+}
+
+function saveTestToHistory() {
+  testHistory.unshift({
+    timestamp: new Date().toISOString(),
+    download: parseInt(downloadSpeed.textContent, 10),
+    upload: parseInt(uploadSpeed.textContent, 10),
+    ping: parseInt(pingValue.textContent, 10),
+    jitter: parseInt(jitterValue.textContent, 10),
+  });
+  testHistory = testHistory.slice(0, 10);
+
+  try {
+    localStorage.setItem(historyStorageKey, JSON.stringify(testHistory));
+  } catch (error) {
+    console.error('Error saving speed test history:', error);
+  }
+
+  renderTestHistory();
+}
+
+function renderTestHistory() {
+  const chartHistory = [...testHistory].reverse();
+  speedChart.data.labels = chartHistory.map((test) => new Date(test.timestamp).toLocaleString());
+  speedChart.data.datasets[0].data = chartHistory.map((test) => test.download);
+  speedChart.data.datasets[1].data = chartHistory.map((test) => test.upload);
+  speedChart.update();
+
+  historyList.replaceChildren();
+  if (testHistory.length === 0) {
+    const emptyMessage = document.createElement('p');
+    emptyMessage.textContent = 'No test history yet. Run a test to see results here.';
+    emptyMessage.style.cssText = 'text-align: center; padding: 20px; opacity: 0.8';
+    historyList.append(emptyMessage);
+    return;
+  }
+
+  for (const test of testHistory) {
+    const historyItem = document.createElement('div');
+    historyItem.className = 'history-item';
+
+    const date = document.createElement('div');
+    date.className = 'history-date';
+    date.textContent = new Date(test.timestamp).toLocaleString();
+
+    const speeds = document.createElement('div');
+    speeds.className = 'history-speed';
+    speeds.innerHTML = `
+      <span class="speed-value"><i class="fas fa-download" style="color: #4361ee;"></i> ${test.download} Mbps</span>
+      <span class="speed-value"><i class="fas fa-upload" style="color: #4cc9f0;"></i> ${test.upload} Mbps</span>
+    `;
+
+    historyItem.append(date, speeds);
+    historyList.append(historyItem);
+  }
+}
+
+// Event listeners
+startTestBtn.addEventListener('click', runSpeedTest);
+shareResultsBtn.addEventListener('click', () => {
+  const text = `My internet speed test results:
+Download: ${downloadSpeed.textContent}
+Upload: ${uploadSpeed.textContent}
+Ping: ${pingValue.textContent} ms
+Jitter: ${jitterValue.textContent} ms
+
+Tested on ${new Date().toLocaleString()}`;
+
+  if (navigator.share) {
+    navigator.share({
+      title: 'My Internet Speed Test Results',
+      text: text,
+    }).catch((error) => {
+      if (error.name !== 'AbortError') {
+        prompt('Copy this text:', text);
+      }
+    });
+  } else {
+    prompt('Copy this text:', text);
+  }
+});
+
+saveResultsBtn.addEventListener('click', () => {
+  const data = {
+    timestamp: new Date().toISOString(),
+    download: downloadSpeed.textContent,
+    upload: uploadSpeed.textContent,
+    ping: pingValue.textContent,
+    jitter: jitterValue.textContent,
+    ip: ipAddress.textContent,
+    isp: ispInfo.textContent,
+    location: locationInfo.textContent,
+  };
+
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `speed-test-${new Date().toISOString().slice(0, 10)}.json`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 0);
+});
+
+// Initialize
+renderTestHistory();
+checkConnection();
+fetchNetworkInfo();
+
+  // Update year in footer
+  function updateYear() {
+    const currentYear = new Date().getFullYear();
+    const yearElement = document.getElementById('year');
+
+    if (!yearElement) {
+      console.error('Year element not found');
+      return;
+    }
+    yearElement.setAttribute('datetime', currentYear.toString());
+    yearElement.textContent = currentYear.toString();
+  }
+  updateYear();
