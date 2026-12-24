@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Glassmorphism Multi-Step Form</title>
+    <link rel="stylesheet" href="/forms_style/loginForm38.css" />
+  </head>
+  <body>
+    <form action="#" class="form">
+      <h1 class="text-center">Multi-Step Form</h1>
+      <section class="progressbar" aria-label="Form progress">
+        <div class="progress" id="progress"></div>
+        <div class="progress-step progress-step-active" data-title="Account"></div>
+        <div class="progress-step" data-title="Contact"></div>
+        <div class="progress-step" data-title="Password"></div>
+      </section>
+
+      <section class="form-step form-step-active">
+        <fieldset class="input-group">
+          <label for="username">Username:</label>
+          <input type="text" name="username" id="username" required />
+        </fieldset>
+        <fieldset class="input-group">
+          <label for="position">Position:</label>
+          <input type="text" name="position" id="position" required />
+        </fieldset>
+        <div class="">
+          <button type="button" class="btn btn-next width-50 ml-auto">Next</button>
+        </div>
+      </section>
+
+      <section class="form-step">
+        <fieldset class="input-group">
+          <label for="email">Email:</label>
+          <input type="email" name="email" id="email" required />
+        </fieldset>
+        <fieldset class="input-group">
+          <label for="phone">Phone:</label>
+          <input type="tel" name="phone" id="phone" required />
+        </fieldset>
+        <fieldset class="btns-group">
+          <button type="button" class="btn btn-prev">Previous</button>
+          <button type="button" class="btn btn-next">Next</button>
+        </fieldset>
+      </section>
+
+      <section class="form-step">
+        <fieldset class="input-group">
+          <label for="password">Password:</label>
+          <input type="password" name="password" id="password" minlength="8" required />
+        </fieldset>
+        <fieldset class="input-group">
+          <label for="confirmPassword">Confirm Password:</label>
+          <input type="password" name="confirmPassword" id="confirmPassword" minlength="8" required />
+        </fieldset>
+        <fieldset class="btns-group">
+          <button type="button" class="btn btn-prev">Previous</button>
+          <input type="submit" value="Submit" class="btn" />
+        </fieldset>
+      </section>
+    </form>
+
+    <script src="/forms_script/loginForm38.js"></script>
+  </body>
+</html>

@@ -1,0 +1,177 @@
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@100..900&display=swap');
+
+:root {
+    --primary: rgb(0 0 0);
+    --glass-bg: rgb(255 255 255 / 0.2);
+    --glass-border: rgb(255 255 255 / 0.4);
+    --glass-shadow: rgb(255 255 255 / 0.2);
+    --border-radius: 10px;
+    --box-shadow: 0 4px 20px rgb(0 0 0 / 0.15);
+    --backdrop-filter: blur(10px);
+}
+
+*, *::after, *::before {
+    padding: 0;
+    margin: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Montserrat', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    display: grid;
+    place-items: center;
+    min-height: 100dvh;
+    background-color: var(--primary);
+    background-image: url(/images/darkhex.jpg);
+    background-size: cover;
+}
+
+fieldset {
+    border: none;
+}
+
+h1 {
+    font-size: 40px;
+    color: #fff;
+}
+
+label {
+    display: block;
+    margin-bottom: 0.5rem;
+    color: #fff;
+}
+
+input {
+    display: block;
+    width: 100%;
+    padding: 0.75rem;
+    border: 1px solid var(--glass-border);
+    border-radius: var(--border-radius);
+    background: var(--glass-bg);
+    color: #fff;
+    transition: 0.3s;
+}
+
+input:is(:focus, :user-valid) {
+    outline: none;
+    box-shadow: var(--box-shadow);
+    border: 1px solid rgb(145, 210, 231);
+    background-color: var(--glass-border);
+}
+
+.width-50 {
+    width: 50%;
+}
+
+.ml-auto {
+    margin-left: auto;
+}
+
+.text-center {
+    text-align: center;
+}
+
+.progressbar {
+    position: relative;
+    display: flex;
+    justify-content: space-between;
+    counter-reset: step;
+    margin: 2rem 0 4rem;
+}
+
+.progressbar::before, .progress {
+    content: '';
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    height: 4px;
+    width: 100%;
+    background-color: #868686;
+    z-index: -1;
+}
+
+.progress {
+    background-color: var(--primary);
+    width: 0%;
+    transition: 0.3s ease-in-out;
+}
+
+.progress-step {
+    width: 2.1875rem;
+    height: 2.1875rem;
+    background-color: #dcdcdc;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    color: #303030;
+}
+
+.progress-step::before {
+    counter-increment: step;
+    content: counter(step);
+}
+
+.progress-step-active {
+    background-color: var(--primary);
+    color: #fff;
+}
+
+.form {
+    width: clamp(350px, 30%, 470px);
+    margin: 0 auto;
+    padding: 1.5rem 2.5rem;
+    background: var(--glass-bg);
+    border-radius: var(--border-radius);
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--box-shadow);
+    backdrop-filter: var(--backdrop-filter);
+    -webkit-backdrop-filter: var(--backdrop-filter);
+}
+
+.form-step {
+    display: none;
+    transform-origin: top;
+    animation: animate 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+}
+
+.form-step-active {
+    display: block;
+}
+
+.input-group {
+    margin: 2rem 0;
+}
+
+@keyframes animate {
+    from {
+        transform: scale(1, 0);
+        opacity: 0;
+    }
+    to {
+        transform: scale(1, 1);
+        opacity: 1;
+    }
+}
+
+.btns-group {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 15px;
+}
+
+.btn {
+    padding: 0.75rem;
+    display: block;
+    text-decoration: none;
+    background-color: var(--primary);
+    color: #f3f3f3;
+    text-align: center;
+    border-radius: var(--border-radius);
+    cursor: pointer;
+    transition: 0.3s ease-in-out;
+    border: none;
+}
+
+.btn:hover {
+    box-shadow: 0 0 0 2px #fff, 0 0 0 3px var(--primary);
+}
