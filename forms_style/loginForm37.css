@@ -1,0 +1,186 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+body {
+    background: #000;
+}
+
+body::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    opacity: 0.5;
+    width: 100%;
+    height: 100%;
+    background: url('/images/darkhex.jpg');
+    background-position: center;
+}
+
+nav {
+    position: fixed;
+    padding: 25px 30px;
+    z-index: 1;
+}
+
+nav a img {
+    width: 64px;
+    display: block;
+    height: auto;
+}
+
+.form-wrapper {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    border-radius: 4px;
+    padding: 70px;
+    width: 450px;
+    transform: translate(-50%, -50%);
+    background: rgb(0 0 0 / 0.7);
+
+    h2 {
+        color: #fff;
+        font-size: 2rem;
+    }
+    form {
+        margin: 25px 0 20px;
+    }
+    a {
+        text-decoration: none;
+
+        &:hover {
+            text-decoration: underline;
+        }
+    }
+}
+
+form .form-control {
+    height: 50px;
+    position: relative;
+    margin-bottom: 16px;
+}
+
+.form-control input {
+    height: 100%;
+    width: 100%;
+    background: transparent;
+    border: 1px solid #919191;
+    outline: transparent;
+    border-radius: 4px;
+    color: #fff;
+    font-size: 1rem;
+    padding: 0 20px;
+}
+
+.form-control label {
+    position: absolute;
+    left: 20px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 1rem;
+    pointer-events: none;
+    color: #8c8c8c;
+    transition: all 0.25s ease-in-out;
+}
+
+.form-control input:is(:focus, :valid) ~ label {
+    font-size: 0.75rem;
+    transform: translateY(-130%);
+}
+
+form button {
+    width: 100%;
+    padding-block: 10px;
+    font-size: 1rem;
+    background: #e50914;
+    color: #fff;
+    font-weight: 500;
+    border-radius: 4px;
+    border: none;
+    outline: transparent;
+    cursor: pointer;
+    transition: 0.25s ease-in-out;
+
+    &:hover {
+        background: #c40812;
+    }
+}
+
+.btn-sign-in {
+    background-color: rgb(61 61 61 / 0.9);
+    margin-bottom: 15px;
+}
+
+form {
+    text-align: center;
+
+    p {
+        margin: 15px;
+    }
+    a {
+        text-decoration: underline !important;
+        color: #fff !important;
+    }
+    .form-help {
+        display: flex;
+        justify-content: space-between;
+        margin-top: 20px;
+        align-items: center;
+        
+        label {
+            color: #b3b3b3;
+        }
+    }
+}
+
+.form-wrapper :where(label, p, small, a) {
+    color: #b3b3b3;
+}
+
+form .remember-me input {
+    margin-right: 5px;
+    accent-color: #b3b3b3;
+}
+
+form .form-help :where(label, a) {
+    font-size: 1rem;
+}
+
+.form-wrapper p a {
+    color: #fff;
+}
+
+.form-wrapper small {
+    display: block;
+    margin-top: 15px;
+    color: #b3b3b3;
+
+    a {
+        color: #0071eb;
+        text-decoration: underline;
+    }
+}
+
+@media (width <= 740px) {
+    body::before {
+        display: none;
+    }
+    nav, .form-wrapper {
+        padding: 20px;
+    }
+    nav a img {
+        width: 140px;
+    }
+    .form-wrapper {
+        width: 100%;
+        top: 43%;
+    }
+    .form-wrapper form {
+        margin: 25px 0 40px;
+    }
+}
