@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Modern Anagram Solver</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/all.min.css" />
+    <link rel="stylesheet" href="/widgets_style/anagramSolver.css" />
+  </head>
+  <body>
+    <div class="container">
+      <header>
+        <h1><i class="fas fa-random"></i> Modern Anagram Solver</h1>
+        <p class="tagline">Discover all possible word combinations from your letters.</p>
+      </header>
+
+      <main class="main-content">
+        <section class="input-section">
+          <fieldset class="input-container">
+            <input
+              type="text"
+              id="word-input"
+              placeholder="Enter a word (e.g., 'listen')"
+              autocomplete="off" />
+            <button id="solve-btn"><i class="fas fa-search"></i></button>
+          </fieldset>
+
+          <fieldset class="action-buttons">
+            <button class="action-btn secondary" id="shuffle-btn">
+              <i class="fas fa-random"></i> Shuffle Letters
+            </button>
+            <button class="action-btn secondary" id="clear-btn"><i class="fas fa-eraser"></i> Clear</button>
+          </fieldset>
+        </section>
+
+        <section class="results-section" id="results-section">
+          <header class="results-header">
+            <div class="results-count">Anagram found: <span id="count">0</span></div>
+            <div class="sort-options">
+              <select id="sort-by">
+                <option value="alpha">Alphabetically</option>
+                <option value="length">By Length</option>
+              </select>
+            </div>
+          </header>
+
+          <div class="loading" id="loading">
+            <i class="fas fa-spinner fa-spin"></i>
+            <p>Finding anagrams...</p>
+          </div>
+
+          <div class="error" id="error"></div>
+
+          <article class="results-grid" id="results-grid">
+            <p>Enter a word to begin.</p>
+          </article>
+
+          <fieldset class="action-buttons">
+            <button class="action-btn secondary" id="copy-btn">
+              <i class="far fa-copy"></i> Copy Results
+            </button>
+            <button class="action-btn" id="save-btn"><i class="far fa-save"></i> Save as Text</button>
+          </fieldset>
+        </section>
+
+        <section class="instructions">
+          <h3><i class="fas fa-lightbulb"></i> How to use the Anagram Solver.</h3>
+          <ul>
+            <li>Enter a word in the input field above.</li>
+            <li>Click "Solve" to find all possible anagrams.</li>
+            <li>Use the options to customize your results.</li>
+            <li>Click on any word to copy it to clipboard.</li>
+            <li>Use buttons to copy all results or save them.</li>
+          </ul>
+        </section>
+      </main>
+
+      <footer class="footer__copy">
+        © <time datetime="" id="year"></time> Made width <span>♥</span> by
+        <em><abbr title="Web Developer Frontend Master">SheriffKule</abbr></em> from XXIII century
+      </footer>
+    </div>
+  </body>
+</html>
