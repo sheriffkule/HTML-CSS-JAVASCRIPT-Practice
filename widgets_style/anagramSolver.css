@@ -199,9 +199,12 @@ button {
 .anagram-card {
     background: #f8f9ff;
     padding: 15px 10px;
-    text-align: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     font-size: 1.5rem;
     font-weight: 500;
+    border-radius: 12px;
     box-shadow: 0 4px 10px rgb(0 0 0 / 0.1);
     cursor: pointer;
     text-align: center;
