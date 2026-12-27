@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Focus Timer App</title>
+    <link rel="stylesheet" href="/widgets_style/focusTimer.css" />
+  </head>
+  <body>
+    <div class="container">
+      <h1>Focus Timer App</h1>
+      <div class="timer">
+        <div class="circle">
+          <svg>
+            <circle class="progress" cx="100" cy="100" r="90"></circle>
+          </svg>
+          <div class="time-display"><span id="minutes">25</span>:<span id="seconds">00</span></div>
+        </div>
+      </div>
+      <div class="controls">
+        <input type="text" id="time-input" min="1" max="60" placeholder="Enter minutes" />
+        <div class="buttons">
+          <button id="start-btn">Start</button>
+          <button id="pause-btn">Pause</button>
+          <button id="reset-btn">Reset</button>
+        </div>
+      </div>
+      <audio src="/thumb/alarm.mp3"></audio>
+    </div>
+  </body>
+</html>
