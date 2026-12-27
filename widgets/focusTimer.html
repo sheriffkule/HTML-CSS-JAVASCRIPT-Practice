@@ -18,14 +18,16 @@
         </div>
       </div>
       <div class="controls">
-        <input type="text" id="time-input" min="1" max="60" placeholder="Enter minutes" />
+        <input type="number" id="time-input" min="1" max="60" step="1" value="25" aria-label="Timer minutes" />
         <div class="buttons">
           <button id="start-btn">Start</button>
           <button id="pause-btn">Pause</button>
           <button id="reset-btn">Reset</button>
         </div>
       </div>
-      <audio src="/thumb/alarm.mp3"></audio>
+      <audio src="/thumb/alarm.mp3" id="alert-sound"></audio>
     </div>
+
+    <script src="/widgets_script/focusTimer.js"></script>
   </body>
 </html>

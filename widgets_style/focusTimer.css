@@ -15,6 +15,18 @@ body {
     padding: 2rem;
     border-radius: 15px;
     box-shadow: 0 10px 30px rgb(0 0 0 / 0.15);
+    animation: fadeIn 0.7s cubic-bezier(0.68, -0.55, 0.265, 1.55) forwards;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(200px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
 }
 
 h1 {
@@ -48,7 +60,88 @@ svg {
 
 .progress {
     stroke: #00ff88;
+    stroke-width: 10;
     stroke-dasharray: 565;
     stroke-dashoffset: 0;
     transition: stroke-dashoffset 1s linear;
+}
+
+.time-display {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 3.5rem;
+    font-weight: bold;
+}
+
+.controls {
+    margin-top: 2rem;
+}
+
+input {
+    padding: 0.5rem;
+    font-size: 1rem;
+    border: none;
+    border-radius: 6px;
+    width: 180px;
+    text-align: center;
+    caret-animation: manual;
+    caret-shape: block;
+    caret-color: #00ff88;
+    animation: caret-animation infinite linear 1.2s;
+
+    transition: all 0.3s;
+
+    &:focus {
+        outline: transparent;
+        box-shadow: 0 0 0 20px rgb(67 97 238 / 0.2),
+        inset 0 0 0 20px rgb(67 97 238 / 0.2);
+        background-color: rgb(255 255 255 / 0.8);
+    }
+}
+
+@keyframes caret-animation {
+  50% {
+    caret-color: transparent;
+    caret-shape: bar;
+  }
+}
+
+input::placeholder {
+    transition: all 0.3s ease-in-out;
+    transform-origin: left;
+}
+
+input:focus::placeholder {
+    transform: scaleX(0);
+}
+
+button {
+    padding: 0.5rem;
+    font-size: 1rem;
+    border: none;
+    border-radius: 6px;
+    background: #00ff88;
+    color: #1e3c72;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    margin-top: 20px;
+
+    &:hover {
+        background: #00cc66;
+        transform: translateY(-2px) scaleY(1.03);
+    }
+    &:active {
+        transform: translateY(0) scaleY(1);
+    }
+}
+
+#pause-btn, #reset-btn {
+    background: #ff4444;
+    color: #fff;
+
+    &:hover {
+        background: #cc0000;
+    }
 }
