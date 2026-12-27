@@ -1,0 +1,26 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+body {
+    background: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d);
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    color: #fff;
+}
+
+.container {
+    width: min(900px, 100%);
+    background: rgb(0 0 0 / 0.7);
+    border-radius: 20px;
+    box-shadow: 0 10px 30px rgb(0 0 0 / 0.5);
+    overflow: hidden;
+    backdrop-filter: blur(10px);
+}
