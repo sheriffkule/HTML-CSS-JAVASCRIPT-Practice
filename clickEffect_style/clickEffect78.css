@@ -24,3 +24,113 @@ body {
     overflow: hidden;
     backdrop-filter: blur(10px);
 }
+
+header {
+    background: rgb(0 0 0 / 0.8);
+    padding: 20px;
+    text-align: center;
+    border-bottom: 1px solid rgb(255 255 255 / 0.1);
+}
+
+h1 {
+    font-size: 2.5rem;
+    margin-bottom: 10px;
+    background: linear-gradient(to right, #fdbb2d, #b21f1f);
+    background-clip: text;
+    -webkit-background-clip: text;
+    color: transparent;
+}
+
+.subtitle {
+    color: #aaa;
+    font-size: 1rem;
+}
+
+.app-body {
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.text-area-container {
+    position: relative;
+}
+
+.text-area {
+    width: 100%;
+    height: 150px;
+    background: rgb(255 255 255 / 0.1);
+    border: 1px solid rgb(255 255 255 / 0.2);
+    border-radius: 10px;
+    padding: 15px;
+    font-size: 1.2rem;
+    color: white;
+    resize: none;
+    outline: transparent;
+    caret-animation: manual;
+    caret-shape: block;
+    caret-color: #fdbb2d;
+    animation: caret-animation infinite linear 1.2s;
+
+    transition: all 0.3s;
+
+    &:focus {
+        border-color: #fdbb2d;
+        box-shadow: 0 0 10px rgb(253 187 45 / 0.5);
+    }
+}
+
+@keyframes caret-animation {
+  50% {
+    caret-color: transparent;
+    caret-shape: bar;
+  }
+}
+
+.text-area::placeholder {
+    transform-origin: left;
+    transition: transform 0.3s ease-in-out;
+}
+
+.text-area:focus::placeholder {
+    transform: scaleX(0);
+}
+
+.word-count {
+    position: absolute;
+    bottom: 10px;
+    right: 15px;
+    color: #aaa;
+    font-size: 0.9rem;
+}
+
+.controls {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.theme-selector, .keyboard-layout {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+}
+
+select, button {
+    background: rgb(255 255 255 / 0.1);
+    border: 1px solid rgb(255 255 255 / 0.2);
+    border-radius: 6px;
+    padding: 8px 15px;
+    color: white;
+    outline: transparent;
+    cursor: pointer;
+    transition: all 0.3s;
+
+    &:hover {
+        background: rgb(255 255 255 / 0.2);
+        border-color: #fdbb2d;
+    }
+}
