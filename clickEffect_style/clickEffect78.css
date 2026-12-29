@@ -232,3 +232,159 @@ option::checkmark {
   color: var(--success);
   font-size: 1.5rem;
 }
+
+.keyboard-container {
+    background: rgb(0 0 0 / 0.5);
+    border-radius: 10px;
+    padding: 15px;
+    margin-top: 10px;
+}
+
+.keyboard {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    user-select: none;
+}
+
+.keyboard-row {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+}
+
+.key {
+    background: rgb(255 255 255 / 0.1);
+    border: 1px solid rgb(255 255 255 / 0.2);
+    border-radius: 5px;
+    padding: 15px 10px;
+    min-width: 50px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.15s;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+
+    &:hover {
+        background: rgb(255 255 255 / 0.2);
+    }
+}
+
+.key:active, .key.active {
+    background: rgb(253 187 45 / 0.3);
+    transform: scale(0.95);
+}
+
+.key-wide {
+    min-width: 80px;
+}
+
+.key-extra-wide {
+    min-width: 120px;
+}
+
+.key-space {
+    min-width: 300px;
+}
+
+.key-symbol {
+    font-size: 0.8rem;
+    color: #fdbb2d;
+    margin-top: 3px;
+}
+
+.key-function {
+    font-size: 0.9rem;
+    color: #b21f1f;
+}
+
+.key-caps.active {
+    background: rgb(253 187 45 / 0.5);
+}
+
+.key-shift.active {
+    background: rgb(178 31 31 / 0.5);
+}
+
+.key-ctrl.active, .key-alt.active {
+    background: rgb(26 42 108 / 0.5);
+}
+
+footer {
+    margin-block: 10px 20px;
+    text-align: center;
+    padding-top: 20px;
+    border-top: 1px solid var(--gray);
+    color: var(--gray);
+    font-size: 0.875rem;
+
+    span {
+        color: red;
+        font-size: 1rem;
+    }
+    abbr {
+        color: var(--primary);
+        letter-spacing: 0.5px;
+        cursor: default;
+        text-underline-offset: 2px;
+    }
+}
+
+::-webkit-scrollbar {
+    width: 8px;
+    background-color: rgb(0 0 0 / 0.3);
+    border: 0.5px dotted var(--gray);
+}
+
+::-webkit-scrollbar-thumb {
+    background: var(--primary);
+    border-radius: 8px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: var(--secondary);
+}
+
+@media (width <= 768px) {
+    .key {
+        padding: 10px 5px;
+        min-width: 30px;
+        font-size: 0.9rem;
+    }
+    .key-wide {
+        min-width: 60px;
+    }
+    .key-extra-wide {
+        min-width: 90px;
+    }
+    .key-space {
+        min-width: 200px;
+    }
+    .controls {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+}
+
+@media (width <= 480px) {
+    h1 {
+        font-size: 1.8rem;
+    }
+    .key {
+        padding: 8px 3px;
+        min-width: 25px;
+        font-size: 0.8rem;
+    }
+    .key-wide {
+        min-width: 50px;
+    }
+    .key-extra-wide {
+        min-width: 7opx;
+    }
+    .key-space {
+        min-width: 150px;
+    }
+}
