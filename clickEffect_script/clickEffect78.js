@@ -4,13 +4,17 @@ document.addEventListener('DOMContentLoaded', function () {
   const keys = document.querySelectorAll('.key');
   const clearBtn = document.getElementById('clear-btn');
   const copyBtn = document.getElementById('copy-btn');
-  const speakBtn = document.getElementById('.speak-btn');
+  const speakBtn = document.getElementById('speak-btn');
   const themeSelector = document.getElementById('theme');
 
   let isShiftActive = false;
   let isCapsActive = false;
   let isCtrActive = false;
   let isAltActive = false;
+
+  if (!textArea || !wordCount || !clearBtn || !copyBtn || !speakBtn || !themeSelector) {
+    return;
+  }
 
   // Update word count
   function updateWordCount() {
@@ -25,17 +29,36 @@ document.addEventListener('DOMContentLoaded', function () {
   // Clear text area
   clearBtn.addEventListener('click', function () {
     textArea.value = '';
+    textArea.setSelectionRange(0, 0);
     updateWordCount();
+    textArea.focus();
   });
 
   // Copy text to clipboard
-  copyBtn.addEventListener('click', function () {
-    textArea.select();
-    document.execCommand('copy');
+  copyBtn.addEventListener('click', async function () {
+    let copied = false;
+    const selectionStart = textArea.selectionStart;
+    const selectionEnd = textArea.selectionEnd;
 
-    // Visual feedback
+    if (navigator.clipboard && window.isSecureContext) {
+      try {
+        await navigator.clipboard.writeText(textArea.value);
+        copied = true;
+      } catch (error) {
+        copied = false;
+      }
+    }
+
+    if (!copied) {
+      textArea.select();
+      copied = document.execCommand('copy');
+      textArea.setSelectionRange(selectionStart, selectionEnd);
+    }
+
     const originalText = copyBtn.innerHTML;
-    copyBtn.innerHTML = '<i class="fas fa-check"></i> Copied!';
+    copyBtn.innerHTML = copied
+      ? '<i class="fas fa-check"></i> Copied!'
+      : '<i class="fas fa-exclamation-circle"></i> Copy failed';
     setTimeout(() => {
       copyBtn.innerHTML = originalText;
     }, 2000);
@@ -43,13 +66,15 @@ document.addEventListener('DOMContentLoaded', function () {
 
   // Text to speech
   speakBtn.addEventListener('click', function () {
-    if ('speechSynthesis' in window) {
+    if ('speechSynthesis' in window && 'SpeechSynthesisUtterance' in window) {
+      if (textArea.value.trim() === '') {
+        return;
+      }
       const utterance = new SpeechSynthesisUtterance(textArea.value);
       utterance.rate = 0.9;
       utterance.pitch = 1;
       speechSynthesis.speak(utterance);
 
-      // Visual feedback
       const originalText = speakBtn.innerHTML;
       speakBtn.innerHTML = '<i class="fas fa-volume-mute"></i> Speaking...';
       utterance.onend = function () {
@@ -82,19 +107,15 @@ document.addEventListener('DOMContentLoaded', function () {
   });
 
   function handleKeyPress(key) {
-    let inputValue = '';
-
     switch (key) {
       case 'Backspace':
-        textArea.value = textArea.value.slice(0, -1);
+        deleteBeforeCursor();
         break;
       case 'Tab':
-        inputValue = '/t';
-        textArea.value += inputValue;
+        insertText('\t');
         break;
       case 'Enter':
-        inputValue = '/n';
-        textArea.value += inputValue;
+        insertText('\n');
         break;
       case 'Shift':
         isShiftActive = !isShiftActive;
@@ -107,7 +128,7 @@ document.addEventListener('DOMContentLoaded', function () {
         break;
       case 'Control':
         isCtrActive = !isCtrActive;
-        document.querySelectorAll('.key.ctrl').forEach((ctrlKey) => {
+        document.querySelectorAll('.key-ctrl').forEach((ctrlKey) => {
           ctrlKey.classList.toggle('active', isCtrActive);
         });
         break;
@@ -118,17 +139,22 @@ document.addEventListener('DOMContentLoaded', function () {
         });
         break;
       case ' ':
-        inputValue = ' ';
-        textArea.value += inputValue;
+        insertText(' ');
         break;
       default:
         if (key.length === 1) {
+          let inputValue = key;
+
           if (isShiftActive || isCapsActive) {
-            inputValue = key.toUpperCase();
-          } else {
+            if (/^[a-z]$/i.test(key)) {
+              inputValue = key.toUpperCase();
+            } else if (isShiftActive) {
+              inputValue = shiftedSymbol(key);
+            }
+          } else if (/^[A-Z]$/.test(key)) {
             inputValue = key.toLowerCase();
           }
-          textArea.value += inputValue;
+          insertText(inputValue);
 
           // Deactivate shift after typing a letter (like a real keyboard)
           if (isShiftActive && !isCapsActive) {
@@ -142,4 +168,86 @@ document.addEventListener('DOMContentLoaded', function () {
     updateWordCount();
     textArea.focus();
   }
+
+  function insertText(text) {
+    const start = textArea.selectionStart;
+    const end = textArea.selectionEnd;
+    textArea.setRangeText(text, start, end, 'end');
+  }
+
+  function deleteBeforeCursor() {
+    const start = textArea.selectionStart;
+    const end = textArea.selectionEnd;
+
+    if (start !== end) {
+      textArea.setRangeText('', start, end, 'end');
+    } else if (start > 0) {
+      textArea.setRangeText('', start - 1, end, 'end');
+    }
+  }
+
+  function shiftedSymbol(key) {
+    const symbols = {
+      '`': '~',
+      '1': '!',
+      '2': '@',
+      '3': '#',
+      '4': '$',
+      '5': '%',
+      '6': '^',
+      '7': '&',
+      '8': '*',
+      '9': '(',
+      '0': ')',
+      '-': '_',
+      '=': '+',
+      '[': '{',
+      ']': '}',
+      '\\': '|',
+      ';': ':',
+      "'": '"',
+      ',': '<',
+      '.': '>',
+      '/': '?'
+    };
+    return symbols[key] || key;
+  }
+
+  function toggleShiftKeys() {
+    const shiftKeys = document.querySelectorAll('.key-shift');
+    shiftKeys.forEach((key) => {
+      key.classList.toggle('active', isShiftActive || isCapsActive);
+    });
+
+    keys.forEach((key) => {
+      const keyValue = key.getAttribute('data-key');
+      if (keyValue && keyValue.length === 1) {
+        const symbol = key.querySelector('.key-symbol');
+        if (symbol) {
+          symbol.style.display = isShiftActive ? 'block' : 'none';
+        } else if (/^[a-zA-Z]$/.test(keyValue)) {
+          key.textContent = isShiftActive || isCapsActive
+            ? keyValue.toUpperCase()
+            : keyValue.toLowerCase();
+        }
+      }
+    });
+  }
+
+  // Update year in footer
+  function updateYear() {
+    const currentYear = new Date().getFullYear();
+    const yearElement = document.getElementById('year');
+
+    if (!yearElement) {
+      console.error('Year element not found');
+      return;
+    }
+    yearElement.setAttribute('datetime', currentYear.toString());
+    yearElement.textContent = currentYear.toString();
+  }
+  updateYear();
+
+  // Initialize
+  updateWordCount();
 });

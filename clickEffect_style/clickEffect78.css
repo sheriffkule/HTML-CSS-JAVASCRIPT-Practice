@@ -149,6 +149,12 @@ select, button {
     }
 }
 
+button {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
 select,
 ::picker(select) {
   appearance: base-select;
