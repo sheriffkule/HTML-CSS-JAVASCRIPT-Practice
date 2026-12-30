@@ -1,0 +1,120 @@
+:root {
+    --primary: #4a6fa5;
+    --secondary: #166088;
+    --dark: #1a1a2a;
+    --light: #f1f2fa;
+    --highlight: #4fc3f7;
+    --danger: #e63946;
+    --success: #2a9d8f;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+body {
+    background: linear-gradient(135deg, #f0f2f5, #6784af);
+    color: var(--dark);
+    min-height: 100dvh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.app-container {
+    width: min(1400px, 95%);
+    height: 90dvh;
+    background-color: silver;
+    border-radius: 10px;
+    box-shadow: 0 4px 20px rgb(0 0 0 / 0.15);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+
+    h1 {
+        font-size: 1.5rem;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+}
+
+.header-actions {
+    display: flex;
+    gap: 10px;
+}
+
+button {
+    background-color: var(--secondary);
+    color: white;
+    border: none;
+    padding: 8px 15px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 0.9rem;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    transition: all 0.2s ease-in-out;
+
+    &:hover {
+        background-color: #0d4b6e;
+        transform: translateY(-2px);
+    }
+    &:active {
+        transform: translateY(0) scale(0.98);
+    }
+}
+
+.main-content {
+    display: flex;
+    flex: 1;
+    overflow: hidden;
+}
+
+.toolbar {
+    width: 250px;
+    background-color: var(--light);
+    padding: 20px;
+    border-right: 4px solid #E0E0E0;
+    overflow-y: auto;
+}
+
+.tool-section {
+    margin-bottom: 25px;
+
+    h3 {
+        font-size: 1rem;
+        margin-bottom: 15px;
+        color: var(--secondary);
+        border-bottom: 4px solid #E0E0E0;
+        padding-bottom: 5px;
+    }
+}
+
+.tool-options {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 5px;
+}
+
+.tool-btn {
+    aspect-ratio: 1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background-color: white;
+    color: var(--dark);
+    border: 1px solid #ddd;
+    font-size: 1.2rem;
+    padding: 0;
+    transition: all 0.2s ease-in-out;
+
+    &:hover {
+        background-color: #dee4eb;
+    }
+}
