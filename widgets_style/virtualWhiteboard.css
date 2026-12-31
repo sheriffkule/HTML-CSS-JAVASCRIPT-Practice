@@ -211,3 +211,35 @@ input[type="text"] {
     caret-shape: bar;
   }
 }
+
+.color-options {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin-bottom: 10px;
+}
+
+.color-option {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    cursor: pointer;
+    border: 2px solid transparent;
+    transition: transform 0.2s ease;
+
+    &:hover {
+        transform: scale(1.1);
+    }
+    &.active {
+        border-color: var(--dark);
+        transform: scale(1.1);
+    }
+}
+
+#custom-color {
+    width: 100%;
+    height: 40px;
+    border: none;
+    cursor: pointer;
+    background: transparent;
+}
