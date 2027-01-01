@@ -64,4 +64,19 @@ document.addEventListener('DOMContentLoaded', function () {
 
   window.addEventListener('resize', resizeCanvas);
   resizeCanvas();
+
+  // Changing colors on input type range track
+document.querySelectorAll('input[type="range"]').forEach((input) => {
+  const updateTrack = () => {
+    const min = Number.parseFloat(input.min) || 0;
+    const max = Number.parseFloat(input.max) || 100;
+    const value = Number.parseFloat(input.value);
+    const ratio = Math.min(Math.max((value - min) / (max - min), 0), 1);
+    const val = ratio * 100;
+
+    input.style.backgroundImage = `linear-gradient(to right, var(--success) 0%, var(--primary) ${val}%, #a0a0c0 ${val}%, #a0a0c0 100%)`;
+  };
+  input.addEventListener('input', updateTrack);
+  updateTrack();
+});
 });
